@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [2.0.0] - 2026-12-07
+
+### Upgrade notes
+- `ik_llama` and `prism_llama` are no longer supported. For models compatible
+  with upstream llama.cpp, set `backend: llama` and remove any `ik_llama` block.
+- Ternary Bonsai 2 now uses the publisher's `Q2_0` GGUF and requires stock
+  llama.cpp build `b11556` or later. Update existing Bonsai configs to reference
+  the `Q2_0` file before starting them with the `llama` backend.
+- ADetailer, PhotoMaker, timestep shifting, skip-layer guidance, and independent
+  high-noise sampling now require running a DGL workflow directly with
+  `sd-cli`. Remove the obsolete options from llmconfig-managed SD configs.
+
 ### Fixed
 - Stop the backend process when startup health checks fail or are canceled.
 - Use HTTPS for health checks when the backend is configured with TLS.
@@ -17,10 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Report obsolete stable-diffusion.cpp options before starting the backend.
 
 ### Removed
-- Removed the `ik_llama` backend and its CLI commands. For models supported
-  by upstream llama.cpp, use `backend: llama` and remove the `ik_llama` block.
-- Removed the `prism_llama` backend and its CLI commands. The Ternary Bonsai 2
-  template now uses stock llama.cpp with the publisher's `Q2_0` weights.
+- Removed the `ik_llama` and `prism_llama` backends and their CLI commands.
 
 ## [1.4.0] - 2026-11-11
 
@@ -175,7 +186,8 @@ a deprecation cycle and a major version bump.
 - Concurrency and safety: state-file locking, signal handling, archive
   collision handling.
 
-[Unreleased]: https://github.com/kiliczsh/llmconfig/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/kiliczsh/llmconfig/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/kiliczsh/llmconfig/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/kiliczsh/llmconfig/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/kiliczsh/llmconfig/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/kiliczsh/llmconfig/compare/v1.1.0...v1.2.0
