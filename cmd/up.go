@@ -16,7 +16,6 @@ import (
 	"github.com/kiliczsh/llmconfig/internal/runner"
 	"github.com/kiliczsh/llmconfig/internal/state"
 	"github.com/kiliczsh/llmconfig/pkg/llamacpp"
-	"github.com/kiliczsh/llmconfig/pkg/prismllamacpp"
 	"github.com/kiliczsh/llmconfig/pkg/stablediffusioncpp"
 	"github.com/kiliczsh/llmconfig/pkg/whispercpp"
 	"github.com/spf13/cobra"
@@ -235,8 +234,6 @@ func resolveBackendBinary(backend string) (string, error) {
 		return stablediffusioncpp.FindServer()
 	case "whisper":
 		return whispercpp.FindServer()
-	case "prism_llama":
-		return prismllamacpp.FindServer()
 	case "", "llama":
 		return llamacpp.FindServer()
 	default:

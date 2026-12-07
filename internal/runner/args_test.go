@@ -15,8 +15,6 @@ func TestBuildArgsServerParallel(t *testing.T) {
 		{"llama zero", "llama", "server: {parallel: 0}", ""},
 		{"llama one", "llama", "server: {parallel: 1}", "1"},
 		{"llama four", "llama", "server: {parallel: 4}", "4"},
-		{"prism omitted", "prism_llama", "server: {}", "1"},
-		{"prism four", "prism_llama", "server: {parallel: 4}", "4"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := &config.Config{Backend: tc.backend}

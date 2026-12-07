@@ -1,21 +1,16 @@
 # Prism ML Ternary Bonsai 2 27B — Qwen3.8-based reasoning and vision model.
 # Source: prism-ml/Ternary-Bonsai-2-27B-gguf
 #
-# IMPORTANT: PQ2_0/PTQ1_0 require Prism ML's llama.cpp fork:
-# https://github.com/PrismML-Eng/llama.cpp
-# Stock llama.cpp cannot run these packed ternary weights correctly.
+# The publisher's Q2_0 weights require stock llama.cpp build b11556 or newer.
 version: 1
 name: ternary-bonsai-2-27b
-backend: prism_llama
+backend: llama
 mode: server
 
 model:
   source: huggingface
   repo: prism-ml/Ternary-Bonsai-2-27B-gguf
-  # PQ2_0 is preferred for Blackwell GPUs: faster prompt processing and decode.
-  file: Ternary-Bonsai-2-27B-PQ2_0.gguf
-  # PTQ1_0 is 1.26 GB smaller and may suit memory-constrained or Ada systems.
-  # file: Ternary-Bonsai-2-27B-PTQ1_0.gguf
+  file: Ternary-Bonsai-2-27B-Q2_0.gguf
   mmproj:
     source: huggingface
     repo: prism-ml/Ternary-Bonsai-2-27B-gguf
@@ -43,10 +38,8 @@ hardware_profiles:
     n_gpu_layers: 0
 
 context:
-  # RTX 5070 Ti measurements with vision and a unified context pool:
-  # 65K: 11.1GB used / 4.9GB free; 98K: 12.4GB / 3.6GB;
-  # 131K: 13.7GB / 2.3GB with no measurable short-request speed loss.
-  # The model supports 262K, but that is not practical on a 16GB card.
+  # Lower the context or batch sizes if the model and vision projector
+  # leave too little VRAM for the cache.
   n_ctx: 131072
   flash_attention: on
   cache_type_k: q8_0

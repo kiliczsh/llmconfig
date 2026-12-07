@@ -52,9 +52,8 @@ func newBenchCmd() *cobra.Command {
 				return err
 			}
 
-			// Bench parses the timing output shared by both llama-compatible CLIs.
-			if cfg.Backend != "" && cfg.Backend != "llama" && cfg.Backend != "prism_llama" {
-				return fmt.Errorf("bench only supports llama-compatible backends (config backend: %q)", cfg.Backend)
+			if cfg.Backend != "" && cfg.Backend != "llama" {
+				return fmt.Errorf("bench only supports the llama backend (config backend: %q)", cfg.Backend)
 			}
 
 			// Resolve server binary (which is what appCtx.LlamaBin points at
@@ -63,9 +62,6 @@ func newBenchCmd() *cobra.Command {
 			// llmconfig's managed bin dir doesn't have it.
 			serverBin, err := resolveBackendBinary(cfg.Backend)
 			if err != nil {
-				if cfg.Backend == "prism_llama" {
-					return err
-				}
 				if _, lookErr := exec.LookPath("llama-server"); lookErr != nil {
 					return fmt.Errorf("llama-server not found — run: llmconfig install llama")
 				}

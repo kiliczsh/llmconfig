@@ -22,9 +22,6 @@ llmconfig up gemma                    # or just: llmc up gemma
   single port.
 - **No build chain.** Backend binaries are downloaded for you;
   `llmconfig install <llama|sd|whisper>` is a one-shot.
-- **Fork isolation.** `backend: prism_llama` installs and runs
-  [Prism ML's llama.cpp fork](https://github.com/PrismML-Eng/llama.cpp)
-  separately for its custom ternary model formats.
 
 ## Install
 

@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 - Removed the `ik_llama` backend and its CLI commands. For models supported
   by upstream llama.cpp, use `backend: llama` and remove the `ik_llama` block.
+- Removed the `prism_llama` backend and its CLI commands. The Ternary Bonsai 2
+  template now uses stock llama.cpp with the publisher's `Q2_0` weights.
 
 ## [1.4.0] - 2026-11-11
 

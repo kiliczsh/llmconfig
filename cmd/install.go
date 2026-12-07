@@ -20,7 +20,7 @@ import (
 func newInstallCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "install",
-		Short: "Install AI inference binaries (llama, prism_llama, sd, whisper)",
+		Short: "Install AI inference binaries (llama, sd, whisper)",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return cmd.Help()
@@ -28,7 +28,6 @@ func newInstallCmd() *cobra.Command {
 	}
 	cmd.AddCommand(
 		newInstallLlamaCmd(),
-		newInstallPrismLlamaCmd(),
 		newInstallSdCmd(),
 		newInstallWhisperCmd(),
 	)

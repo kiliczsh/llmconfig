@@ -36,6 +36,7 @@ Open the `.llmc` file after `init` to see them.
 |----------|-------|------------------|
 | `gemma` | Google Gemma 4 E4B Instruct | ~4.4 GB |
 | `gemma-4-12b` | Google Gemma 4 12B Instruct (multimodal, 256K ctx) | ~7.0 GB |
+| `ternary-bonsai-2-27b` | Ternary Bonsai 2 27B (Q2_0, llama.cpp b11556+) | ~7.6 GB plus vision projector |
 | `llama` | Meta Llama 3.1 8B Instruct | ~8.7 GB |
 | `mistral` | Mistral 7B Instruct v0.3 | ~2.4 GB |
 | `mistral-small` | Mistral Small 3.2 24B Instruct | ~11.4 GB |

@@ -137,7 +137,6 @@ func init() {
 		newHardwareCmd(),
 		newInstallCmd(),
 		newLlamaCmd(),
-		newPrismLlamaCmd(),
 		newSdCmd(),
 		newWhisperCmd(),
 		newFilesCmd(),
