@@ -54,8 +54,8 @@ func buildLlamaArgs(rc *config.RunConfig) []string {
 	if cfg.Server.Parallel > 0 {
 		add("--parallel", strconv.Itoa(cfg.Server.Parallel))
 	}
-	for _, origin := range cfg.Server.CORSOrigins {
-		add("--cors", origin)
+	if len(cfg.Server.CORSOrigins) > 0 {
+		add("--cors-origins", strings.Join(cfg.Server.CORSOrigins, ","))
 	}
 	if cfg.Server.Timeout > 0 {
 		add("--timeout", strconv.Itoa(cfg.Server.Timeout))
@@ -348,7 +348,15 @@ func appendSharedArgs(args []string, rc *config.RunConfig, interactive bool) []s
 		args = add("--dry-multiplier", fmt.Sprintf("%.4f", s.DryMultiplier))
 		args = add("--dry-base", fmt.Sprintf("%.4f", s.DryBase))
 		args = add("--dry-allowed-length", strconv.Itoa(s.DryAllowedLength))
-		args = add("--dry-penalty-last-n", strconv.Itoa(s.DryPenaltyLastN))
+		if s.DryPenaltyLastN != nil {
+			lastN := *s.DryPenaltyLastN
+			if lastN == -1 && ctx.NCtx > 0 {
+				lastN = ctx.NCtx
+			}
+			if lastN >= 0 {
+				args = add("--dry-penalty-last-n", strconv.Itoa(lastN))
+			}
+		}
 	}
 	if s.DynatempRange != 0 {
 		args = add("--dynatemp-range", fmt.Sprintf("%.4f", s.DynatempRange))

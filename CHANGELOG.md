@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stop the backend process when startup health checks fail or are canceled.
 - Use HTTPS for health checks when the backend is configured with TLS.
 - Select Windows llama.cpp packages for the host architecture.
+- Fix interactive llama.cpp startup, DRY look-back windows, and server CORS
+  origins for current llama.cpp releases.
 - Accept the legacy `model.download.cache_dir` setting as an alias for `model_dir`.
 
 ### Removed

@@ -30,13 +30,6 @@ func (r *interactiveRunner) Start(ctx context.Context, rc *config.RunConfig) (*s
 
 	// Interactive runs in foreground — block until it exits
 	if err := cmd.Run(); err != nil {
-		// Exit code 1 from llama-cli on normal quit is fine
-		if exitErr, ok := err.(*exec.ExitError); ok {
-			isLlamaCLI := rc.Backend == "" || rc.Backend == "llama"
-			if isLlamaCLI && exitErr.ExitCode() == 1 {
-				return nil, nil
-			}
-		}
 		return nil, fmt.Errorf("%s: %w", binaryPath, err)
 	}
 	return nil, nil
@@ -58,19 +51,8 @@ func buildInteractiveArgs(rc *config.RunConfig) []string {
 		return buildWhisperArgs(rc)
 	}
 
-	var args []string
-
-	// Model
-	args = append(args, "--model", rc.ModelPath)
-
-	// --conversation enables chat mode; Enter submits
-	args = append(args, "--conversation")
-
-	// All shared flags (hardware, context, sampling, chat, rope, lora, etc.)
-	// interactive=true: skips --chat-template and applies GPU-aware thread handling
-	args = appendSharedArgs(args, rc, true)
-
-	return args
+	// Current llama-cli starts a conversation by default.
+	return appendSharedArgs([]string{"--model", rc.ModelPath}, rc, true)
 }
 
 // FormatInteractiveArgs returns the llama-cli command as a human-readable string.

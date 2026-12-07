@@ -157,9 +157,6 @@ func ApplyDefaults(cfg *Config) {
 	if cfg.Sampling.DryAllowedLength == 0 {
 		cfg.Sampling.DryAllowedLength = 2
 	}
-	if cfg.Sampling.DryPenaltyLastN == 0 {
-		cfg.Sampling.DryPenaltyLastN = -1
-	}
 	if cfg.Sampling.MirostatTau == nil {
 		cfg.Sampling.MirostatTau = floatPtr(5.0)
 	}

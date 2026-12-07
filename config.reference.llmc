@@ -296,7 +296,7 @@ sampling:
   dry_multiplier: 0.0             # DRY penalty multiplier (0 = disabled, default: 0)
   dry_base: 1.75                  # DRY exponential base (default: 1.75)
   dry_allowed_length: 2           # token sequence length before DRY kicks in (default: 2)
-  dry_penalty_last_n: -1          # DRY look-back window (-1 = full context, default: -1)
+  # dry_penalty_last_n: 64        # omit for the backend default; -1 uses n_ctx; 0 disables DRY
 
   # Mirostat adaptive sampling (alternative to top_k/top_p)
   # mirostat: 0                   # 0 = disabled, 1 = Mirostat v1, 2 = Mirostat v2

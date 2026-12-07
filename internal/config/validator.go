@@ -105,6 +105,9 @@ func Validate(cfg *Config) error {
 }
 
 func validateLlama(cfg *Config, errs *[]string) {
+	if n := cfg.Sampling.DryPenaltyLastN; n != nil && *n < -1 {
+		*errs = append(*errs, "sampling.dry_penalty_last_n must be -1 or non-negative")
+	}
 }
 
 func validateSD(cfg *Config, errs *[]string) {

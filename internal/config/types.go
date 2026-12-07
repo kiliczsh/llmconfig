@@ -256,11 +256,11 @@ type SamplingSpec struct {
 	DryMultiplier       float64  `yaml:"dry_multiplier"`
 	DryBase             float64  `yaml:"dry_base"`
 	DryAllowedLength    int      `yaml:"dry_allowed_length"`
-	DryPenaltyLastN     int      `yaml:"dry_penalty_last_n"`
-	DynatempRange       float64  `yaml:"dynatemp_range"`  // dynamic temperature range (0.0 = disabled)
-	DynatempExp         float64  `yaml:"dynatemp_exp"`    // dynamic temperature exponent
-	XTCProbability      float64  `yaml:"xtc_probability"` // XTC probability (0.0 = disabled)
-	XTCThreshold        float64  `yaml:"xtc_threshold"`   // XTC threshold
+	DryPenaltyLastN     *int     `yaml:"dry_penalty_last_n"` // nil uses llama.cpp's default; -1 uses the configured context
+	DynatempRange       float64  `yaml:"dynatemp_range"`     // dynamic temperature range (0.0 = disabled)
+	DynatempExp         float64  `yaml:"dynatemp_exp"`       // dynamic temperature exponent
+	XTCProbability      float64  `yaml:"xtc_probability"`    // XTC probability (0.0 = disabled)
+	XTCThreshold        float64  `yaml:"xtc_threshold"`      // XTC threshold
 	Mirostat            int      `yaml:"mirostat"`
 	MirostatTau         *float64 `yaml:"mirostat_tau"`
 	MirostatEta         *float64 `yaml:"mirostat_eta"`
