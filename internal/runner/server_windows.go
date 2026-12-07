@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"syscall"
-	"time"
 )
 
 func setSysProcAttr(cmd *exec.Cmd) {
@@ -30,12 +29,6 @@ func isProcessAlive(proc *os.Process) bool {
 	return code == 259 // STILL_ACTIVE
 }
 
-func stopWindows(pid int, timeout time.Duration) error {
-	cmd := exec.Command("taskkill", "/PID", fmt.Sprintf("%d", pid))
-	if err := cmd.Run(); err != nil {
-		// Try force kill
-		_ = exec.Command("taskkill", "/PID", fmt.Sprintf("%d", pid), "/F").Run()
-	}
-	time.Sleep(timeout)
-	return nil
+func requestStopWindows(pid int) error {
+	return exec.Command("taskkill", "/PID", fmt.Sprintf("%d", pid)).Run()
 }

@@ -6,7 +6,6 @@ import (
 	"os"
 	"os/exec"
 	"syscall"
-	"time"
 )
 
 func setSysProcAttr(cmd *exec.Cmd) {
@@ -18,6 +17,6 @@ func isProcessAlive(proc *os.Process) bool {
 	return err == nil
 }
 
-func stopWindows(_ int, _ time.Duration) error {
+func requestStopWindows(_ int) error {
 	return nil // not used on unix
 }

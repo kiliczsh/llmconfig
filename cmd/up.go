@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/kiliczsh/llmconfig/internal/config"
 	"github.com/kiliczsh/llmconfig/internal/dirs"
@@ -181,11 +182,7 @@ func newUpCmd() *cobra.Command {
 			}
 
 			p.Info("waiting for %s to become ready...", name)
-			if err := runner.WaitHealthy(cmd.Context(), cfg.Server.Host, cfg.Server.Port, cfg.Backend); err != nil {
-				ms.Status = "error"
-				if putErr := appCtx.StateStore.Put(ms); putErr != nil {
-					p.Warn("could not save error state: %v", putErr)
-				}
+			if err := waitForStartedServer(cmd.Context(), appCtx.StateStore, r, ms, cfg); err != nil {
 				return fmt.Errorf("%s failed to start: %w", name, err)
 			}
 
@@ -202,6 +199,23 @@ func newUpCmd() *cobra.Command {
 		return []string{"apple_silicon", "nvidia", "amd", "intel_gpu", "cpu"}, cobra.ShellCompDirectiveNoFileComp
 	})
 	return cmd
+}
+
+func waitForStartedServer(ctx context.Context, store *state.Store, r runner.Runner, ms *state.ModelState, cfg *config.Config) error {
+	err := runner.WaitHealthy(ctx, cfg.Server.Host, cfg.Server.Port, cfg.Backend)
+	if err == nil {
+		return nil
+	}
+	// The health check may have failed because the command was canceled.
+	// Give the child an independent shutdown window.
+	if stopErr := r.Stop(context.WithoutCancel(ctx), ms, 5*time.Second); stopErr != nil {
+		return errors.Join(err, fmt.Errorf("stop model after failed startup: %w", stopErr))
+	}
+	ms.Status = "error"
+	if putErr := store.Put(ms); putErr != nil {
+		return errors.Join(err, fmt.Errorf("save failed startup state: %w", putErr))
+	}
+	return err
 }
 
 // warnServerSystemPrompt flags chat.system_prompt configs that will silently

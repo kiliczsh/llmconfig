@@ -2,6 +2,7 @@ package runner
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -39,8 +40,8 @@ func (r *serverRunner) Start(ctx context.Context, rc *config.RunConfig) (*state.
 	}
 
 	pid := cmd.Process.Pid
-	// Release so Go runtime doesn't wait for the child
-	_ = cmd.Process.Release()
+	// Reap the child if it exits while this CLI invocation is still alive.
+	go func() { _ = cmd.Wait() }()
 	logFile.Close()
 
 	ms := &state.ModelState{
@@ -63,19 +64,22 @@ func (r *serverRunner) Start(ctx context.Context, rc *config.RunConfig) (*state.
 func (r *serverRunner) Stop(ctx context.Context, ms *state.ModelState, timeout time.Duration) error {
 	proc, err := os.FindProcess(ms.PID)
 	if err != nil {
-		return nil // already gone
+		if errors.Is(err, os.ErrProcessDone) || errors.Is(err, syscall.EINVAL) {
+			return nil
+		}
+		return err
 	}
 
+	defer proc.Release()
 	if runtime.GOOS == "windows" {
-		return stopWindows(ms.PID, timeout)
-	}
-
-	// SIGTERM — graceful shutdown; llama/sd/whisper servers all handle it.
-	// SIGINT (os.Interrupt) was previously used but is Ctrl-C semantics and
-	// not guaranteed to reach the process in the same way.
-	if err := proc.Signal(syscall.SIGTERM); err != nil {
-		// Process may have already exited
-		return nil
+		if err := requestStopWindows(ms.PID); err != nil {
+			return killServer(proc)
+		}
+	} else if err := proc.Signal(syscall.SIGTERM); err != nil {
+		if errors.Is(err, os.ErrProcessDone) {
+			return nil
+		}
+		return err
 	}
 
 	// Wait up to timeout, then SIGKILL
@@ -86,17 +90,22 @@ func (r *serverRunner) Stop(ctx context.Context, ms *state.ModelState, timeout t
 	for {
 		select {
 		case <-ctx.Done():
-			_ = proc.Kill()
-			return ctx.Err()
+			return errors.Join(ctx.Err(), killServer(proc))
 		case <-deadline:
-			_ = proc.Kill()
-			return nil
+			return killServer(proc)
 		case <-ticker.C:
-			if !r.IsAlive(ms) {
+			if !isProcessAlive(proc) {
 				return nil
 			}
 		}
 	}
+}
+
+func killServer(proc *os.Process) error {
+	if err := proc.Kill(); err != nil && !errors.Is(err, os.ErrProcessDone) && isProcessAlive(proc) {
+		return err
+	}
+	return nil
 }
 
 func (r *serverRunner) IsAlive(ms *state.ModelState) bool {
@@ -104,5 +113,6 @@ func (r *serverRunner) IsAlive(ms *state.ModelState) bool {
 	if err != nil {
 		return false
 	}
+	defer proc.Release()
 	return isProcessAlive(proc)
 }
