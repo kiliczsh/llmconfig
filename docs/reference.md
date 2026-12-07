@@ -189,6 +189,12 @@ sd:
   seed: -1                    # -1 = random
 ```
 
+For current stable-diffusion.cpp releases, run ADetailer, video upscaling,
+PhotoMaker, skip layer guidance, timestep shifting, and independent high-noise
+sampling settings as DGL workflows with `sd-cli` directly. llmconfig reports
+obsolete settings during config validation. Use `sd.max_vram` to set a VRAM
+budget.
+
 ### `whisper` — Speech Recognition
 
 ```yaml

@@ -505,7 +505,7 @@ logging:
 #   preview_path: ./preview.png    # preview image path
 #   preview_interval: 1            # preview update interval in steps
 #   preview: none                  # preview method: none | proj | tae | vae
-#   mode: img_gen                  # run mode: img_gen | adetailer | vid_gen | upscale | convert | metadata
+#   mode: img_gen                  # run mode: img_gen | vid_gen | upscale | convert | metadata
 #
 #   # --- Server (server mode only) ---
 #   serve_html_path: ""            # path to HTML file to serve at root
@@ -526,7 +526,6 @@ logging:
 #   embd_dir: ""                   # embeddings directory
 #   lora_model_dir: ""             # LoRA model directory
 #   tensor_type_rules: ""          # weight type per tensor pattern, e.g. "^vae\.=f16,model\.=q8_0"
-#   photo_maker: ""                # path to PHOTOMAKER model
 #   upscale_model: ""              # path to ESRGAN upscale model
 #
 #   # --- Hardware & weight type ---
@@ -534,7 +533,6 @@ logging:
 #   backend: ""                    # runtime placement, e.g. te=cpu,diffusion=cuda0
 #   params_backend: ""             # parameter placement, e.g. te=cpu,diffusion=cuda0
 #   max_vram: ""                   # segmented-execution VRAM budget in GiB
-#   stream_layers: false           # layer prefetching when max_vram is active
 #   rng: cuda                      # RNG: std_default | cuda | cpu
 #   sampler_rng: ""                # sampler RNG (default: same as --rng)
 #   prediction: ""                 # prediction type: eps | v | edm_v | sd3_flow | flux_flow | flux2_flow
@@ -575,21 +573,12 @@ logging:
 #   vae_tile_size: 32x32           # tile size, format WxH
 #   vae_tile_overlap: 0.5          # tile overlap fraction (default: 0.5)
 #
-#   # --- SLG (Skip Layer Guidance, SD3.5) ---
-#   slg_scale: 0.0                 # SLG scale (0 = disabled; ~2.5 for SD3.5 medium)
-#   skip_layer_start: 0.01         # SLG enabling point (default: 0.01)
-#   skip_layer_end: 0.2            # SLG disabling point (default: 0.2)
-#   skip_layers: "[7,8,9]"         # layers to skip for SLG steps
-#
 #   # --- Cache acceleration ---
 #   cache_mode: ""                 # easycache|ucache|dbcache|taylorseer|cache-dit|spectrum
 #   cache_option: ""               # cache params, e.g. "threshold=0.25,reset=0"
 #
 #   # --- High noise stage (two-stage generation, e.g. Wan2.2 MoE) ---
-#   high_noise_steps: -1           # high noise steps (-1 = auto)
-#   high_noise_cfg_scale: 7.0      # high noise guidance scale
-#   high_noise_guidance: 3.5       # high noise distilled guidance
-#   high_noise_sampling_method: "" # high noise sampling method
+#   high_noise_steps: -1           # -1 splits steps at the MoE boundary; positive values add steps
 #
 #   # --- Logging ---
 #   verbose: false

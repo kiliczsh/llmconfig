@@ -76,7 +76,6 @@ sd:
   # clip_g:   ""                    # SDXL/SD3 only
   # taesd:    ""                    # optional tiny autoencoder for previews
   # control_net: ""
-  # photo_maker: ""
   # upscale_model: ""
   # lora_model_dir: ""
   # embd_dir: ""

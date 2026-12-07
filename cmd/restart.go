@@ -55,6 +55,18 @@ func newRestartCmd() *cobra.Command {
 					continue
 				}
 
+				// Reject invalid changes before stopping an existing server.
+				cfg, err := config.Load(name, appCtx.ConfigDir)
+				if err != nil {
+					p.Error("reload config %q: %v", name, err)
+					continue
+				}
+				config.ApplyDefaults(cfg)
+				if err := config.Validate(cfg); err != nil {
+					p.Error("validate config %q: %v", name, err)
+					continue
+				}
+
 				// Stop
 				if ms.Status == "running" {
 					p.Info("stopping %s...", name)
@@ -68,13 +80,6 @@ func newRestartCmd() *cobra.Command {
 					}
 				}
 
-				// Reload config and start
-				cfg, err := config.Load(name, appCtx.ConfigDir)
-				if err != nil {
-					p.Error("reload config %q: %v", name, err)
-					continue
-				}
-				config.ApplyDefaults(cfg)
 				warnServerSystemPrompt(cfg, p)
 
 				hw := hardware.Detect()

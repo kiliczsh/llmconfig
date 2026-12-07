@@ -111,17 +111,46 @@ func validateLlama(cfg *Config, errs *[]string) {
 }
 
 func validateSD(cfg *Config, errs *[]string) {
+	sd := cfg.SD
 	validModes := map[string]bool{
-		"":          true,
-		"img_gen":   true,
-		"adetailer": true,
-		"vid_gen":   true,
-		"upscale":   true,
-		"convert":   true,
-		"metadata":  true,
+		"":         true,
+		"img_gen":  true,
+		"vid_gen":  true,
+		"upscale":  true,
+		"convert":  true,
+		"metadata": true,
 	}
-	if !validModes[cfg.SD.Mode] {
-		*errs = append(*errs, fmt.Sprintf("sd.mode %q is invalid (img_gen | adetailer | vid_gen | upscale | convert | metadata)", cfg.SD.Mode))
+	switch sd.Mode {
+	case "adetailer", "vid_upscale", "dgl":
+		*errs = append(*errs, fmt.Sprintf("sd.mode %q requires a DGL workflow run directly with sd-cli", sd.Mode))
+	default:
+		if !validModes[sd.Mode] {
+			*errs = append(*errs, fmt.Sprintf("sd.mode %q is invalid (img_gen | vid_gen | upscale | convert | metadata)", sd.Mode))
+		}
+	}
+
+	// Keep reading older configs while explaining why their active settings
+	// cannot be forwarded to current sd.cpp binaries.
+	for _, setting := range []struct {
+		name   string
+		active bool
+	}{
+		{"photo_maker", sd.PhotoMaker != ""},
+		{"timestep_shift", sd.TimestepShift != 0},
+		{"slg_scale", sd.SLGScale > 0},
+		{"high_noise_sampling_method", sd.HighNoiseSamplingMethod != ""},
+		{"high_noise_cfg_scale", sd.HighNoiseCFGScale > 0},
+		{"high_noise_img_cfg_scale", sd.HighNoiseImgCFGScale > 0},
+		{"high_noise_guidance", sd.HighNoiseGuidance > 0},
+		{"high_noise_slg_scale", sd.HighNoiseSLGScale > 0},
+		{"high_noise_eta", sd.HighNoiseEta != 0},
+	} {
+		if setting.active {
+			*errs = append(*errs, fmt.Sprintf("sd.%s requires a DGL workflow run directly with sd-cli", setting.name))
+		}
+	}
+	if sd.StreamLayers {
+		*errs = append(*errs, "sd.stream_layers is unsupported by current sd.cpp; use sd.max_vram to set a VRAM budget")
 	}
 
 	if cfg.SD.EndImage != "" && cfg.SD.InitImage == "" {

@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -32,5 +33,29 @@ func TestLegacyCacheDirResolvesModelPath(t *testing.T) {
 				t.Fatalf("resolved path = %q, want %q", resolved, want)
 			}
 		})
+	}
+}
+
+func TestSDValidationReportsObsoleteSettings(t *testing.T) {
+	cfg := &Config{
+		Version: 1,
+		Name:    "test",
+		Backend: "sd",
+		Model:   ModelSpec{Source: "huggingface", Repo: "example/model", File: "model.gguf"},
+		SD:      SDSpec{Mode: "adetailer", PhotoMaker: "photo.gguf", HighNoiseCFGScale: 5, StreamLayers: true},
+	}
+	ApplyDefaults(cfg)
+	err := Validate(cfg)
+	if err == nil {
+		t.Fatal("obsolete SD settings were accepted")
+	}
+	for _, want := range []string{`sd.mode "adetailer"`, "sd.photo_maker", "sd.high_noise_cfg_scale", "DGL", "sd.stream_layers", "sd.max_vram"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("validation error is missing %q: %v", want, err)
+		}
+	}
+	cfg.SD = SDSpec{Mode: "vid_gen", HighNoiseSteps: 4}
+	if err := Validate(cfg); err != nil {
+		t.Fatalf("supported video settings rejected: %v", err)
 	}
 }

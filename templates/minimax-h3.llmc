@@ -47,7 +47,6 @@ sd:
   # Optional segmented placement. Leave disabled initially: upstream currently
   # tracks a MiniMax-H3 correctness issue when max_vram segmentation is active.
   # max_vram: "14"
-  # stream_layers: true
 
   # FL2VA: use the fl2va checkpoint above. init_image alone gives I2VA; adding
   # end_image conditions both the first and final frame.

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix interactive llama.cpp startup, DRY look-back windows, and server CORS
   origins for current llama.cpp releases.
 - Accept the legacy `model.download.cache_dir` setting as an alias for `model_dir`.
+- Report obsolete stable-diffusion.cpp options before starting the backend.
 
 ### Removed
 - Removed the `ik_llama` backend and its CLI commands. For models supported

@@ -97,7 +97,6 @@ func resolveSDAux(cfg *Config) []ExtraDownload {
 	resolveOne("diffusion_model", &cfg.SD.DiffusionModel)
 	resolveOne("high_noise_diffusion_model", &cfg.SD.HighNoiseDiffusionModel)
 	resolveOne("control_net", &cfg.SD.ControlNet)
-	resolveOne("photo_maker", &cfg.SD.PhotoMaker)
 	resolveOne("upscale_model", &cfg.SD.UpscaleModel)
 	resolveOne("embd_dir", &cfg.SD.EmbedDir)
 	resolveOne("lora_model_dir", &cfg.SD.LoRAModelDir)

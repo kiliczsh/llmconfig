@@ -118,9 +118,6 @@ func buildSDArgs(rc *config.RunConfig) []string {
 	if sd.TensorTypeRules != "" {
 		add("--tensor-type-rules", sd.TensorTypeRules)
 	}
-	if sd.PhotoMaker != "" {
-		add("--photo-maker", sd.PhotoMaker)
-	}
 	if sd.UpscaleModel != "" {
 		add("--upscale-model", sd.UpscaleModel)
 	}
@@ -138,7 +135,6 @@ func buildSDArgs(rc *config.RunConfig) []string {
 	if sd.MaxVRAM != "" {
 		add("--max-vram", sd.MaxVRAM)
 	}
-	addIf("--stream-layers", sd.StreamLayers)
 	if sd.RNG != "" {
 		add("--rng", sd.RNG)
 	}
@@ -189,9 +185,6 @@ func buildSDArgs(rc *config.RunConfig) []string {
 	if sd.FPS > 0 {
 		add("--fps", strconv.Itoa(sd.FPS))
 	}
-	if sd.TimestepShift != 0 {
-		add("--timestep-shift", strconv.Itoa(sd.TimestepShift))
-	}
 	if sd.UpscaleRepeats > 0 {
 		add("--upscale-repeats", strconv.Itoa(sd.UpscaleRepeats))
 	}
@@ -206,18 +199,6 @@ func buildSDArgs(rc *config.RunConfig) []string {
 	}
 	if sd.Guidance > 0 {
 		add("--guidance", fmt.Sprintf("%.2f", sd.Guidance))
-	}
-	if sd.SLGScale > 0 {
-		add("--slg-scale", fmt.Sprintf("%.4f", sd.SLGScale))
-		if sd.SkipLayerStart != 0 {
-			add("--skip-layer-start", fmt.Sprintf("%.4f", sd.SkipLayerStart))
-		}
-		if sd.SkipLayerEnd != 0 {
-			add("--skip-layer-end", fmt.Sprintf("%.4f", sd.SkipLayerEnd))
-		}
-		if sd.SkipLayers != "" {
-			add("--skip-layers", sd.SkipLayers)
-		}
 	}
 	if sd.Eta != 0 {
 		add("--eta", fmt.Sprintf("%.4f", sd.Eta))
@@ -239,9 +220,6 @@ func buildSDArgs(rc *config.RunConfig) []string {
 	}
 	if sd.SamplingMethod != "" {
 		add("--sampling-method", sd.SamplingMethod)
-	}
-	if sd.HighNoiseSamplingMethod != "" {
-		add("--high-noise-sampling-method", sd.HighNoiseSamplingMethod)
 	}
 	if sd.Scheduler != "" {
 		add("--scheduler", sd.Scheduler)
@@ -281,32 +259,6 @@ func buildSDArgs(rc *config.RunConfig) []string {
 		add("--vae-relative-tile-size", sd.VAERelativeTileSize)
 	}
 	addIf("--disable-image-metadata", sd.DisableImageMetadata)
-
-	// High noise stage
-	if sd.HighNoiseCFGScale > 0 {
-		add("--high-noise-cfg-scale", fmt.Sprintf("%.2f", sd.HighNoiseCFGScale))
-	}
-	if sd.HighNoiseImgCFGScale > 0 {
-		add("--high-noise-img-cfg-scale", fmt.Sprintf("%.2f", sd.HighNoiseImgCFGScale))
-	}
-	if sd.HighNoiseGuidance > 0 {
-		add("--high-noise-guidance", fmt.Sprintf("%.2f", sd.HighNoiseGuidance))
-	}
-	if sd.HighNoiseSLGScale > 0 {
-		add("--high-noise-slg-scale", fmt.Sprintf("%.4f", sd.HighNoiseSLGScale))
-		if sd.HighNoiseSkipLayerStart != 0 {
-			add("--high-noise-skip-layer-start", fmt.Sprintf("%.4f", sd.HighNoiseSkipLayerStart))
-		}
-		if sd.HighNoiseSkipLayerEnd != 0 {
-			add("--high-noise-skip-layer-end", fmt.Sprintf("%.4f", sd.HighNoiseSkipLayerEnd))
-		}
-		if sd.HighNoiseSkipLayers != "" {
-			add("--high-noise-skip-layers", sd.HighNoiseSkipLayers)
-		}
-	}
-	if sd.HighNoiseEta != 0 {
-		add("--high-noise-eta", fmt.Sprintf("%.4f", sd.HighNoiseEta))
-	}
 
 	// Cache
 	if sd.CacheMode != "" {
