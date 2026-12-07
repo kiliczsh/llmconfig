@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Use HTTPS for health checks when the backend is configured with TLS.
 - Select Windows llama.cpp packages for the host architecture.
 
+### Removed
+- Removed the `ik_llama` backend and its CLI commands. For models supported
+  by upstream llama.cpp, use `backend: llama` and remove the `ik_llama` block.
+
 ## [1.4.0] - 2026-11-11
 
 ### Added

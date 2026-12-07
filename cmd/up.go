@@ -15,7 +15,6 @@ import (
 	"github.com/kiliczsh/llmconfig/internal/output"
 	"github.com/kiliczsh/llmconfig/internal/runner"
 	"github.com/kiliczsh/llmconfig/internal/state"
-	"github.com/kiliczsh/llmconfig/pkg/ikllamacpp"
 	"github.com/kiliczsh/llmconfig/pkg/llamacpp"
 	"github.com/kiliczsh/llmconfig/pkg/prismllamacpp"
 	"github.com/kiliczsh/llmconfig/pkg/stablediffusioncpp"
@@ -236,12 +235,12 @@ func resolveBackendBinary(backend string) (string, error) {
 		return stablediffusioncpp.FindServer()
 	case "whisper":
 		return whispercpp.FindServer()
-	case "ik_llama":
-		return ikllamacpp.FindServer()
 	case "prism_llama":
 		return prismllamacpp.FindServer()
-	default:
+	case "", "llama":
 		return llamacpp.FindServer()
+	default:
+		return "", fmt.Errorf("unsupported backend %q", backend)
 	}
 }
 

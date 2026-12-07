@@ -20,11 +20,14 @@ import (
 func newInstallCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "install",
-		Short: "Install AI inference binaries (llama, ik_llama, sd, whisper)",
+		Short: "Install AI inference binaries (llama, prism_llama, sd, whisper)",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return cmd.Help()
+		},
 	}
 	cmd.AddCommand(
 		newInstallLlamaCmd(),
-		newInstallIkLlamaCmd(),
 		newInstallPrismLlamaCmd(),
 		newInstallSdCmd(),
 		newInstallWhisperCmd(),
