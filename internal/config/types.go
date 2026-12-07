@@ -56,6 +56,7 @@ type DownloadSpec struct {
 	Resume         *bool  `yaml:"resume"`
 	Connections    int    `yaml:"connections"`
 	ModelDir       string `yaml:"model_dir"`
+	LegacyCacheDir string `yaml:"cache_dir,omitempty"` // legacy name for model_dir
 }
 
 type DraftSpec struct {

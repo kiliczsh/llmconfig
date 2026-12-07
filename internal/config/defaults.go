@@ -77,6 +77,10 @@ func ApplyDefaults(cfg *Config) {
 	}
 
 	// Download defaults
+	if cfg.Model.Download.ModelDir == "" {
+		cfg.Model.Download.ModelDir = cfg.Model.Download.LegacyCacheDir
+	}
+	cfg.Model.Download.LegacyCacheDir = ""
 	if cfg.Model.Download.VerifyChecksum == nil {
 		cfg.Model.Download.VerifyChecksum = boolPtr(true)
 	}

@@ -636,7 +636,7 @@ model:
     resume: true            # default: true — resume interrupted downloads
     connections: 4          # parallel download connections (default: 4)
     verify_checksum: true   # default: true — set to false to skip checksum verification
-    model_dir: ""           # defaults to ~/.llmconfig/models
+    model_dir: ""           # defaults to ~/.llmconfig/models; overrides legacy cache_dir
 
   # Speculative decoding (optional)
   draft:
