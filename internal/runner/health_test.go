@@ -3,12 +3,14 @@ package runner
 import (
 	"context"
 	"encoding/pem"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strconv"
+	"sync"
 	"testing"
 	"time"
 
@@ -56,5 +58,44 @@ func TestWaitHealthyHTTPAndHTTPS(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+func TestWaitHealthyCancelsInFlightProbe(t *testing.T) {
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var firstProbe sync.Once
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		firstProbe.Do(func() { close(started) })
+		select {
+		case <-r.Context().Done():
+		case <-release:
+		}
+	}))
+	t.Cleanup(func() {
+		close(release)
+		server.Close()
+	})
+
+	addr := server.Listener.Addr().(*net.TCPAddr)
+	spec := config.ServerSpec{Host: addr.IP.String(), Port: addr.Port}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	result := make(chan error, 1)
+	go func() { result <- WaitHealthy(ctx, "llama", spec) }()
+
+	select {
+	case <-started:
+	case <-time.After(5 * time.Second):
+		t.Fatal("health probe did not reach the server")
+	}
+	cancel()
+	select {
+	case err := <-result:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("health check returned %v, want context.Canceled", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("health probe did not stop promptly after cancellation")
 	}
 }
