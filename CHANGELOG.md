@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Stop the backend process when startup health checks fail or are canceled.
 - Use HTTPS for health checks when the backend is configured with TLS.
+- Select Windows llama.cpp packages for the host architecture.
 
 ## [1.4.0] - 2026-11-11
 

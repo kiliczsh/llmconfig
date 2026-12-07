@@ -144,9 +144,10 @@ func fetchNightlyTag(asset *GithubAsset) (string, error) {
 // PickAsset selects the best release asset for the current OS/arch/backend.
 // backend: "cuda", "metal", "cpu", "" (auto-detect)
 func PickAsset(rel *GithubRelease, backend string) (*GithubAsset, error) {
-	goos := runtime.GOOS
-	goarch := runtime.GOARCH
+	return pickAsset(rel, backend, runtime.GOOS, runtime.GOARCH)
+}
 
+func pickAsset(rel *GithubRelease, backend, goos, goarch string) (*GithubAsset, error) {
 	// Build preference list
 	var patterns []string
 	switch goos {
@@ -186,6 +187,9 @@ func PickAsset(rel *GithubRelease, backend string) (*GithubAsset, error) {
 			if strings.HasPrefix(name, "cudart-") {
 				continue
 			}
+			if goos == "windows" && !matchesWindowsArch(name, goarch) {
+				continue
+			}
 			if strings.Contains(name, pattern) && (strings.HasSuffix(name, ".zip") || strings.HasSuffix(name, ".tar.gz")) {
 				return a, nil
 			}
@@ -194,6 +198,22 @@ func PickAsset(rel *GithubRelease, backend string) (*GithubAsset, error) {
 
 	return nil, fmt.Errorf("no suitable asset found for %s/%s (backend: %q)\nAvailable assets:\n%s",
 		goos, goarch, backend, listAssets(rel))
+}
+
+func matchesWindowsArch(name, goarch string) bool {
+	stem := strings.TrimSuffix(strings.TrimSuffix(name, ".tar.gz"), ".zip")
+	stem = strings.TrimSuffix(stem, "-kleidiai")
+	switch goarch {
+	case "amd64":
+		// Older Windows x64 releases used AVX names without an architecture suffix.
+		return strings.HasSuffix(stem, "-x64") || strings.HasSuffix(stem, "-amd64") ||
+			strings.HasSuffix(stem, "-x86_64") || strings.HasSuffix(stem, "-win-avx") ||
+			strings.HasSuffix(stem, "-win-avx2") || strings.HasSuffix(stem, "-windows-avx2")
+	case "arm64":
+		return strings.HasSuffix(stem, "-arm64") || strings.HasSuffix(stem, "-aarch64")
+	default:
+		return false
+	}
 }
 
 func listAssets(rel *GithubRelease) string {
