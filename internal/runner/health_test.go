@@ -1,0 +1,60 @@
+package runner
+
+import (
+	"context"
+	"encoding/pem"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strconv"
+	"testing"
+	"time"
+
+	"github.com/kiliczsh/llmconfig/internal/config"
+)
+
+func TestWaitHealthyHTTPAndHTTPS(t *testing.T) {
+	for _, protocol := range []string{"http", "https"} {
+		t.Run(protocol, func(t *testing.T) {
+			handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path != "/health" {
+					http.NotFound(w, r)
+					return
+				}
+				w.WriteHeader(http.StatusUnauthorized)
+			})
+			var server *httptest.Server
+			var spec config.ServerSpec
+			if protocol == "https" {
+				server = httptest.NewTLSServer(handler)
+				spec.SSLCertFile = filepath.Join(t.TempDir(), "server.pem")
+				spec.SSLKeyFile = "server.key" // The TLS fixture owns the private key.
+				cert := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw})
+				if err := os.WriteFile(spec.SSLCertFile, cert, 0600); err != nil {
+					server.Close()
+					t.Fatal(err)
+				}
+			} else {
+				server = httptest.NewServer(handler)
+			}
+			defer server.Close()
+
+			host, port, err := net.SplitHostPort(server.Listener.Addr().String())
+			if err != nil {
+				t.Fatal(err)
+			}
+			spec.Host = host
+			spec.Port, err = strconv.Atoi(port)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			if err := WaitHealthy(ctx, "llama", spec); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}

@@ -186,7 +186,7 @@ func newUpCmd() *cobra.Command {
 				return fmt.Errorf("%s failed to start: %w", name, err)
 			}
 
-			p.Success("%s is ready at http://%s:%d", name, cfg.Server.Host, cfg.Server.Port)
+			p.Success("%s is ready at %s", name, runner.ServerURL(cfg.Backend, cfg.Server))
 			return nil
 		},
 	}
@@ -202,7 +202,7 @@ func newUpCmd() *cobra.Command {
 }
 
 func waitForStartedServer(ctx context.Context, store *state.Store, r runner.Runner, ms *state.ModelState, cfg *config.Config) error {
-	err := runner.WaitHealthy(ctx, cfg.Server.Host, cfg.Server.Port, cfg.Backend)
+	err := runner.WaitHealthy(ctx, cfg.Backend, cfg.Server)
 	if err == nil {
 		return nil
 	}
