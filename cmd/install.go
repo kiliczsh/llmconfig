@@ -7,9 +7,11 @@ import (
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/huh"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/dustin/go-humanize"
 	"github.com/kiliczsh/llmconfig/internal/hardware"
+	"github.com/kiliczsh/llmconfig/internal/output"
 	"github.com/kiliczsh/llmconfig/pkg/llamacpp"
 	"github.com/kiliczsh/llmconfig/pkg/stablediffusioncpp"
 	"github.com/kiliczsh/llmconfig/pkg/whispercpp"
@@ -186,6 +188,7 @@ func newInstallWhisperCmd() *cobra.Command {
 	var flagBackend string
 	var flagFile string
 	var flagVersion string
+	var flagYes bool
 
 	cmd := &cobra.Command{
 		Use:   "whisper",
@@ -202,6 +205,10 @@ func newInstallWhisperCmd() *cobra.Command {
 				p.Success("whisper.cpp installed to %s", whispercpp.BinDir())
 				p.Success("run: llmconfig whisper --version")
 				return nil
+			}
+
+			if runtime.GOOS == "darwin" {
+				return installWhisperHomebrew(p, flagBackend, flagVersion, flagYes)
 			}
 
 			backend := resolvedBackend(flagBackend, false)
@@ -237,7 +244,48 @@ func newInstallWhisperCmd() *cobra.Command {
 	cmd.Flags().StringVar(&flagBackend, "backend", "", "backend: cuda | cpu (default: auto-detect)")
 	cmd.Flags().StringVar(&flagFile, "file", "", "install from local zip instead of downloading")
 	cmd.Flags().StringVar(&flagVersion, "version", "", "install a specific release tag (default: latest)")
+	cmd.Flags().BoolVarP(&flagYes, "yes", "y", false, "macOS: run Homebrew without asking")
 	return cmd
+}
+
+// installWhisperHomebrew handles macOS, where upstream has no executables to
+// download. Homebrew changes the system outside ~/.llmconfig, so it asks first.
+func installWhisperHomebrew(p *output.Printer, backend, version string, yes bool) error {
+	if version != "" || (backend != "" && backend != "metal") {
+		return fmt.Errorf("--version and --backend are not supported on macOS: whisper.cpp comes from Homebrew, with Metal enabled")
+	}
+	if path, err := whispercpp.FindServer(); err == nil {
+		p.Success("whisper.cpp is already installed: %s", path)
+		p.Info("to update a Homebrew install: brew upgrade %s", whispercpp.HomebrewFormula)
+		return nil
+	}
+	brew, err := whispercpp.FindHomebrew()
+	if err != nil {
+		return err
+	}
+	if !yes {
+		if !isatty.IsTerminal(os.Stdin.Fd()) {
+			return fmt.Errorf("whisper.cpp is installed with Homebrew on macOS — run: brew install %s, or pass --yes", whispercpp.HomebrewFormula)
+		}
+		confirm := true
+		if err := runForm(huh.NewForm(huh.NewGroup(
+			huh.NewConfirm().
+				Title(fmt.Sprintf("Run `brew install %s`?", whispercpp.HomebrewFormula)).
+				Value(&confirm),
+		))); err != nil {
+			return err
+		}
+		if !confirm {
+			p.Info("cancelled")
+			return nil
+		}
+	}
+	if err := whispercpp.InstallHomebrew(brew); err != nil {
+		return err
+	}
+	p.Success("whisper.cpp installed with Homebrew")
+	p.Success("run: llmconfig whisper --version")
+	return nil
 }
 
 // resolvedBackend auto-detects backend when flagBackend is empty.

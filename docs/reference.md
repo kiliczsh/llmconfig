@@ -472,6 +472,10 @@ Each backend is installed into its own directory under
 `~/.llmconfig/bin/<backend>/`, so they never collide. To update to the
 latest release, run the install command again.
 
+On macOS, whisper.cpp publishes no executables, so `install whisper` asks and
+then runs `brew install whisper-cpp`. Pass `--yes` to skip the question. That
+copy lives in Homebrew's prefix and is updated with `brew upgrade whisper-cpp`.
+
 Available `--backend` values depend on the backend and platform; common ones
 are `cuda`, `metal`, `rocm`, and `cpu`.
 

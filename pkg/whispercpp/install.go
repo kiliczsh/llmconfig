@@ -107,7 +107,8 @@ func releaseByTag(releasesURL, tag string) (*GithubRelease, error) {
 
 // PickAsset selects the best release asset for the current OS/arch/backend.
 // backend: "cuda", "cpu", "" (auto-detect)
-// Note: Linux and macOS do not have pre-built CLI binaries — returns an error.
+// Note: only Windows has pre-built CLI binaries. macOS uses Homebrew instead
+// (see InstallHomebrew); elsewhere this returns an error.
 func PickAsset(rel *GithubRelease, backend string) (*GithubAsset, error) {
 	goos := runtime.GOOS
 
