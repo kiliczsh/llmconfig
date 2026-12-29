@@ -46,9 +46,12 @@ Open the `.llmc` file after `init` to see them.
 | `phi4-reasoning` | Microsoft Phi-4 Reasoning Plus | ~13.1 GB |
 | `qwen` | Qwen 2.5 1.5B Instruct | ~1.0 GB |
 | `qwen36` | Qwen 3.6 27B | ~14.5 GB |
+| `qwen38` | Qwen 3.8 27B (64K ctx) | ~10.9 GB |
+| `qwen38-uncensored` | Qwen 3.8 27B Uncensored | ~11.6 GB |
 | `qwen38-hauhaucs-iq2` | Qwen 3.8 27B HauhauCS Aggressive (IQ2_M, 128K ctx, MTP off) | ~10.32 GB |
 | `qwen3-coder` | Qwen 3 Coder 30B A3B (MoE) | ~17.7 GB |
 | `qwen3-vl` | Qwen 3 VL 8B Instruct (vision-language) | ~7.5 GB plus vision projector |
+| `smollm` | SmolLM2 1.7B Instruct (interactive) | ~1.1 GB |
 | `granite4` | IBM Granite 4.0 H Tiny | ~5.9 GB |
 | `deepseek` | DeepSeek R1 0528 Qwen3 8B (reasoning) | ~10.8 GB |
 | `gpt-oss` | GPT-OSS 20B | ~11.9 GB |

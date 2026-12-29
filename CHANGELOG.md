@@ -7,47 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- `gateway` now listens on 127.0.0.1 instead of every network interface. Use
-  `--host` together with the new `--api-key-file` to serve other devices.
+_Nothing yet._
+
+## [2.1.0] - 2026-12-29
+
+### Upgrade notes
+- `gateway` now accepts connections only from the same computer. To serve other
+  devices, start it with `--host 0.0.0.0 --api-key-file <file>` and send the key
+  as a bearer token. Earlier versions were open to the whole network without
+  authentication.
 
 ### Added
-- Model files from Hugging Face and backend archives from GitHub are now checked
-  against their published SHA-256.
-- `server.startup_timeout` sets how long to wait for a model to become ready. The
-  default for llama.cpp is now 180 seconds instead of 60.
-- `hardware` now shows RAM, the memory available to models, and, on Apple
-  Silicon, the chip name, core types, and memory bandwidth.
 - `service install|uninstall|list` runs models at login on macOS and restarts
-  them after a crash.
+  them after a crash. `rm` removes a model's service too.
 - `up --foreground` stays attached to the server for use with service managers.
+- `server.startup_timeout` sets how long to wait for a model to become ready.
+- `hardware` shows RAM, the memory available to models, and, on Apple Silicon,
+  the chip name, core types, and memory bandwidth.
+- `compat` shows which models do not fit next to the ones already running.
 - `gemma-4-e4b` template: Gemma 4 E4B at Q4_K_M (5.0 GB) with a 32K context.
 - Model recommendations by Mac memory size in `docs/templates.md`.
 
+### Changed
+- Model files from Hugging Face and backend archives from GitHub are checked
+  against their published SHA-256.
+- llama.cpp models get 180 seconds to start by default instead of 60.
+- `install whisper` offers to install the Homebrew package on macOS, where it
+  previously failed.
+- `update` points to `brew upgrade` for a copy managed by Homebrew.
+- Messages about a missing model config say how to create one.
+
 ### Fixed
-- `up` and `restart` now detect a port that is already in use, and a server that
+- `up` and `restart` detect a port that is already in use, and a server that
   exits during startup. Previously the other server could answer the health check
   and the model was reported as ready.
 - `files clean` no longer offers to delete auxiliary image-model files such as the
   VAE and text encoders, and stops if a config cannot be read.
-- `rm`, `models`, `files list`, and `archive` honor `model.download.model_dir`.
-- `rm` keeps a model file that another config still uses, and removes the model's
-  login service.
-- `compat` now shows which models do not fit next to the ones already running.
-- Messages about a missing model config now say how to create one.
-- `compat` now checks models against the Metal memory limit on Apple Silicon
-  instead of total RAM, and includes the KV cache, compute buffers, and
-  auxiliary model files in the memory estimate.
-- `compat` now bases speed estimates on the bandwidth of the detected Apple chip
-  instead of 200 GB/s for all of them, and uses measured `bench` results for its
-  verdict when they exist.
-- `install whisper` now works on macOS by installing the Homebrew package.
-- `update` no longer overwrites a copy managed by Homebrew; it points to
-  `brew upgrade` instead.
-- `pull` and `up` can now download models without a terminal, for example from a
+- `rm` keeps a model file that another config still uses.
+- `rm`, `models`, `files list`, `archive`, and `compat` honor
+  `model.download.model_dir`.
+- `pull` and `up` can download models without a terminal, for example from a
   script or a login service.
+- `compat` checks models against the Metal memory limit on Apple Silicon instead
+  of total RAM, and includes the KV cache, compute buffers, and auxiliary files.
+- `compat` bases speed estimates on the detected Apple chip instead of 200 GB/s
+  for all of them, and prefers measured `bench` results.
 - Corrected the model sizes listed in several templates.
-- `compat` now finds models stored in a custom `model.download.model_dir`.
 
 ## [2.0.0] - 2026-12-07
 
@@ -226,7 +231,8 @@ a deprecation cycle and a major version bump.
 - Concurrency and safety: state-file locking, signal handling, archive
   collision handling.
 
-[Unreleased]: https://github.com/kiliczsh/llmconfig/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/kiliczsh/llmconfig/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/kiliczsh/llmconfig/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/kiliczsh/llmconfig/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/kiliczsh/llmconfig/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/kiliczsh/llmconfig/compare/v1.2.0...v1.3.0
