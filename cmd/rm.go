@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 
 	"github.com/charmbracelet/huh"
 	"github.com/kiliczsh/llmconfig/internal/config"
+	"github.com/kiliczsh/llmconfig/internal/launchd"
 	"github.com/kiliczsh/llmconfig/internal/runner"
 	"github.com/spf13/cobra"
 )
@@ -59,11 +61,17 @@ func newRmCmd() *cobra.Command {
 				}
 			}
 
+			// A service left behind would keep trying to start the model.
+			hasService := runtime.GOOS == "darwin" && launchd.Installed(name)
+
 			// Confirmation prompt
 			if !flagForce {
 				msg := fmt.Sprintf("Remove model %q?", name)
 				if cachedFile != "" {
 					msg = fmt.Sprintf("Remove model %q and its cached GGUF file?", name)
+				}
+				if hasService {
+					msg += " Its login service will be removed too."
 				}
 				var confirm bool
 				if err := runForm(huh.NewForm(huh.NewGroup(
@@ -77,6 +85,13 @@ func newRmCmd() *cobra.Command {
 					p.Info("cancelled")
 					return nil
 				}
+			}
+
+			if hasService {
+				if err := launchd.Uninstall(name); err != nil {
+					return fmt.Errorf("rm: remove service: %w", err)
+				}
+				p.Success("removed service: %s", name)
 			}
 
 			// Remove config

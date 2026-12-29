@@ -276,7 +276,8 @@ llmconfig service list
 llmconfig service uninstall gemma-4-e2b  # stop and remove
 ```
 
-`llmconfig down` stops the model until the next login. To start it under
+`llmconfig rm` removes the service together with the model. `llmconfig down` stops
+the model until the next login. To start it under
 launchd again before then, or after moving the llmconfig binary, repeat
 `service install`. `restart` and `up` start the model without crash recovery
 until the next login.

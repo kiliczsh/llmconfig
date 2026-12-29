@@ -163,6 +163,16 @@ func List() ([]string, error) {
 	return names, nil
 }
 
+// Installed reports whether the model has an agent.
+func Installed(name string) bool {
+	path, err := plistPath(name)
+	if err != nil {
+		return false
+	}
+	_, err = os.Stat(path)
+	return err == nil
+}
+
 // Loaded reports whether launchd currently knows the agent.
 func Loaded(name string) bool {
 	return exec.Command("launchctl", "print", domain()+"/"+Label(name)).Run() == nil
