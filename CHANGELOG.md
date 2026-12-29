@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `install whisper` now works on macOS by installing the Homebrew package.
 - `update` no longer overwrites a copy managed by Homebrew; it points to
   `brew upgrade` instead.
+- `pull` and `up` can now download models without a terminal, for example from a
+  script or a login service.
 - Corrected the model sizes listed in several templates.
 - `compat` now finds models stored in a custom `model.download.model_dir`.
 

@@ -3,9 +3,11 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/charmbracelet/bubbles/progress"
 	tea "github.com/charmbracelet/bubbletea"
@@ -14,6 +16,7 @@ import (
 	"github.com/kiliczsh/llmconfig/internal/config"
 	"github.com/kiliczsh/llmconfig/internal/dirs"
 	"github.com/kiliczsh/llmconfig/internal/downloader"
+	"github.com/mattn/go-isatty"
 	"github.com/spf13/cobra"
 )
 
@@ -177,6 +180,9 @@ func (m dlProgressModel) View() string {
 }
 
 func runDownloadWithProgress(ctx context.Context, req *downloader.Request, label string) error {
+	if !isatty.IsTerminal(os.Stdin.Fd()) {
+		return runDownloadPlain(ctx, downloader.New(), req, label, os.Stdout)
+	}
 	prog := tea.NewProgram(newDlProgressModel(label))
 
 	dl := downloader.New()
@@ -194,6 +200,32 @@ func runDownloadWithProgress(ctx context.Context, req *downloader.Request, label
 
 	m := finalModel.(dlProgressModel)
 	return m.err
+}
+
+// runDownloadPlain reports progress as lines of text. The progress bar needs a
+// terminal, which launchd, CI and scripts do not provide.
+func runDownloadPlain(ctx context.Context, dl downloader.Downloader, req *downloader.Request, label string, out io.Writer) error {
+	const step = 10 // percent
+	var mu sync.Mutex
+	next := int64(step)
+
+	fmt.Fprintf(out, "downloading %s...\n", label)
+	_, err := dl.Download(ctx, req, func(downloaded, total int64) {
+		mu.Lock()
+		defer mu.Unlock()
+		if total <= 0 {
+			return
+		}
+		if pct := downloaded * 100 / total; pct >= next {
+			fmt.Fprintf(out, "  %d%% of %s\n", pct, humanize.Bytes(uint64(total)))
+			next = pct/step*step + step
+		}
+	})
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(out, "downloaded %s\n", label)
+	return nil
 }
 
 // ── Config helpers ─────────────────────────────────────────────────────────────
