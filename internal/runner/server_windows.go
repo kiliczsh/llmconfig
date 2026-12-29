@@ -3,6 +3,7 @@
 package runner
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -36,4 +37,9 @@ func requestStopWindows(pid int) error {
 // StoppedOnRequest reports whether a process exit was a normal stop.
 func StoppedOnRequest(err error) bool {
 	return err == nil
+}
+
+func isAddrInUse(err error) bool {
+	const wsaEADDRINUSE = syscall.Errno(10048)
+	return errors.Is(err, wsaEADDRINUSE)
 }

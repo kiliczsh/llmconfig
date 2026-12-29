@@ -3,8 +3,12 @@ package cmd
 import (
 	"context"
 	"errors"
+	"net"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
+	"strings"
 	"testing"
 	"time"
 
@@ -39,7 +43,7 @@ func TestWaitForStartedServerStopsChildOnCanceledStartup(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	cfg := &config.Config{Server: config.ServerSpec{Host: "127.0.0.1", Port: 8080}}
-	if err := waitForStartedServer(ctx, store, runner.New(), ms, cfg); err != context.Canceled {
+	if err := waitForStartedServer(ctx, store, runner.New(), ms, cfg, nil); err != context.Canceled {
 		t.Fatalf("startup error = %v, want %v", err, context.Canceled)
 	}
 	select {
@@ -91,7 +95,7 @@ func TestFailedStartupKeepsProcessTrackedWhenStopFails(t *testing.T) {
 		return stopErr
 	}}
 	cfg := &config.Config{Server: config.ServerSpec{Host: "127.0.0.1", Port: 8080}}
-	err := waitForStartedServer(ctx, store, r, ms, cfg)
+	err := waitForStartedServer(ctx, store, r, ms, cfg, nil)
 	if !errors.Is(err, context.Canceled) || !errors.Is(err, stopErr) {
 		t.Fatalf("startup error = %v, want both cancellation and shutdown failure", err)
 	}
@@ -102,5 +106,19 @@ func TestFailedStartupKeepsProcessTrackedWhenStopFails(t *testing.T) {
 	}
 	if saved == nil || saved.Status != "running" || saved.PID != ms.PID {
 		t.Fatalf("saved state = %+v, want running process %d", saved, ms.PID)
+	}
+}
+
+func TestWaitHealthyOrExitReportsEarlyExit(t *testing.T) {
+	// Another server answers on the port, as in a port conflict.
+	other := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	defer other.Close()
+	addr := other.Listener.Addr().(*net.TCPAddr)
+	cfg := &config.Config{Server: config.ServerSpec{Host: "127.0.0.1", Port: addr.Port}}
+	exited := make(chan error, 1)
+	exited <- errors.New("exit status 1")
+	err := waitHealthyOrExit(context.Background(), &state.ModelState{Name: "test"}, cfg, exited)
+	if err == nil || !strings.Contains(err.Error(), "exit status 1") {
+		t.Fatalf("got %v, want the exit error", err)
 	}
 }

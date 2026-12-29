@@ -67,6 +67,13 @@ func newRestartCmd() *cobra.Command {
 					continue
 				}
 
+				if ms.Status != "running" || cfg.Server.Port != ms.Port {
+					if err := checkPortFree(appCtx.StateStore, cfg); err != nil {
+						p.Error("restart %q: %v", name, err)
+						continue
+					}
+				}
+
 				// Stop
 				if ms.Status == "running" {
 					p.Info("stopping %s...", name)
@@ -95,7 +102,7 @@ func newRestartCmd() *cobra.Command {
 				}
 
 				p.Info("starting %s...", name)
-				newMS, err := r.Start(context.Background(), rc)
+				newMS, exited, err := runner.StartAttached(context.Background(), rc)
 				if err != nil {
 					p.Error("start %q: %v", name, err)
 					continue
@@ -105,7 +112,7 @@ func newRestartCmd() *cobra.Command {
 					p.Warn("could not save state for %q: %v", name, err)
 				}
 
-				if err := waitForStartedServer(cmd.Context(), appCtx.StateStore, r, newMS, cfg); err != nil {
+				if err := waitForStartedServer(cmd.Context(), appCtx.StateStore, r, newMS, cfg, exited); err != nil {
 					p.Error("%s health check failed: %v", name, err)
 					continue
 				}

@@ -142,6 +142,12 @@ func newUpCmd() *cobra.Command {
 					filepath.Base(binaryPath), binaryPath, cfg.Backend)
 			}
 
+			if cfg.Mode != "interactive" {
+				if err := checkPortFree(appCtx.StateStore, cfg); err != nil {
+					return err
+				}
+			}
+
 			// Download main model + any configured draft / mmproj artifacts
 			// that are not already cached.
 			for _, art := range neededArtifacts(cfg, rc) {
@@ -178,7 +184,7 @@ func newUpCmd() *cobra.Command {
 			}
 
 			r := runner.New()
-			ms, err := r.Start(context.Background(), rc)
+			ms, exited, err := runner.StartAttached(context.Background(), rc)
 			if err != nil {
 				return fmt.Errorf("failed to start %s: %w", name, err)
 			}
@@ -189,7 +195,7 @@ func newUpCmd() *cobra.Command {
 			}
 
 			p.Info("waiting for %s to become ready...", name)
-			if err := waitForStartedServer(cmd.Context(), appCtx.StateStore, r, ms, cfg); err != nil {
+			if err := waitForStartedServer(cmd.Context(), appCtx.StateStore, r, ms, cfg, exited); err != nil {
 				return fmt.Errorf("%s failed to start: %w", name, err)
 			}
 
@@ -207,6 +213,52 @@ func newUpCmd() *cobra.Command {
 		return []string{"apple_silicon", "nvidia", "amd", "intel_gpu", "cpu"}, cobra.ShellCompDirectiveNoFileComp
 	})
 	return cmd
+}
+
+// waitHealthyOrExit waits until the server answers, but gives up as soon as its
+// process ends instead of waiting for the health check to time out.
+func waitHealthyOrExit(ctx context.Context, ms *state.ModelState, cfg *config.Config, exited <-chan error) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	healthy := make(chan error, 1)
+	go func() { healthy <- runner.WaitHealthy(ctx, cfg.Backend, cfg.Server) }()
+
+	exitError := func(err error) error {
+		if err == nil {
+			err = errors.New("exit status 0")
+		}
+		return fmt.Errorf("the server stopped during startup (%w) — see: llmconfig logs %s", err, ms.Name)
+	}
+	select {
+	case err := <-exited:
+		return exitError(err)
+	case err := <-healthy:
+		select {
+		case exitErr := <-exited:
+			return exitError(exitErr)
+		default:
+			return err
+		}
+	}
+}
+
+// checkPortFree reports a port conflict before anything is started, naming the
+// model that holds the port when it is one of ours.
+func checkPortFree(store *state.Store, cfg *config.Config) error {
+	err := runner.CheckPort(cfg.Server)
+	if !errors.Is(err, runner.ErrPortInUse) {
+		return err
+	}
+	port := cfg.Server.Port
+	if sf, loadErr := store.Load(); loadErr == nil {
+		r := runner.New()
+		for name, ms := range sf.Models {
+			if ms.Port == port && ms.Status == "running" && r.IsAlive(ms) {
+				return fmt.Errorf("port %d is already used by %s — stop it with: llmconfig down %s, or set another server.port in the config", port, name, name)
+			}
+		}
+	}
+	return fmt.Errorf("port %d is already used by another program — set another server.port in the config", port)
 }
 
 // runForeground starts the server and supervises it until it exits. It returns
@@ -284,8 +336,8 @@ func markStopped(appCtx *AppContext, ms *state.ModelState) {
 	}
 }
 
-func waitForStartedServer(ctx context.Context, store *state.Store, r runner.Runner, ms *state.ModelState, cfg *config.Config) error {
-	err := runner.WaitHealthy(ctx, cfg.Backend, cfg.Server)
+func waitForStartedServer(ctx context.Context, store *state.Store, r runner.Runner, ms *state.ModelState, cfg *config.Config, exited <-chan error) error {
+	err := waitHealthyOrExit(ctx, ms, cfg, exited)
 	if err == nil {
 		return nil
 	}

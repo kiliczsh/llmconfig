@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Model recommendations by Mac memory size in `docs/templates.md`.
 
 ### Fixed
+- `up` and `restart` now detect a port that is already in use, and a server that
+  exits during startup. Previously the other server could answer the health check
+  and the model was reported as ready.
 - Messages about a missing model config now say how to create one.
 - `compat` now checks models against the Metal memory limit on Apple Silicon
   instead of total RAM, and includes the KV cache, compute buffers, and

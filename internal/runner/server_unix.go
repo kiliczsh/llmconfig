@@ -13,6 +13,8 @@ func setSysProcAttr(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 }
 
+func isAddrInUse(err error) bool { return errors.Is(err, syscall.EADDRINUSE) }
+
 // StoppedOnRequest reports whether a process exit was a normal stop: a zero exit
 // status, or SIGTERM, which is what Stop sends.
 func StoppedOnRequest(err error) bool {
