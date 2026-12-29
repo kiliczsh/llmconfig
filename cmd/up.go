@@ -477,7 +477,7 @@ func downloadArtifact(ctx context.Context, cfg *config.Config, art artifact, p i
 		Resume:         *cfg.Model.Download.Resume,
 		Connections:    cfg.Model.Download.Connections,
 		Checksum:       art.checksum,
-		VerifyChecksum: *cfg.Model.Download.VerifyChecksum && art.checksum != "",
+		VerifyChecksum: *cfg.Model.Download.VerifyChecksum,
 	}
 
 	return runDownloadWithProgress(ctx, req, art.file)

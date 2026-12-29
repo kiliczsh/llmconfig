@@ -69,12 +69,13 @@ func newPullCmd() *cobra.Command {
 			}
 
 			req := &downloader.Request{
-				Repo:        repo,
-				File:        file,
-				Token:       token,
-				ModelDir:    modelsDir,
-				Resume:      true,
-				Connections: 4,
+				Repo:           repo,
+				File:           file,
+				Token:          token,
+				ModelDir:       modelsDir,
+				Resume:         true,
+				Connections:    4,
+				VerifyChecksum: true,
 			}
 
 			if err := runDownloadWithProgress(cmd.Context(), req, file); err != nil {

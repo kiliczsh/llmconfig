@@ -10,7 +10,7 @@ type Request struct {
 	ModelDir       string
 	Connections    int
 	Resume         bool
-	Checksum       string
+	Checksum       string // optional; defaults to the one published by Hugging Face
 	VerifyChecksum bool
 }
 

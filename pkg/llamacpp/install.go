@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/kiliczsh/llmconfig/internal/downloader"
 	"github.com/kiliczsh/llmconfig/internal/httpx"
 )
 
@@ -33,6 +34,7 @@ type GithubAsset struct {
 	Name               string `json:"name"`
 	BrowserDownloadURL string `json:"browser_download_url"`
 	Size               int64  `json:"size"`
+	Digest             string `json:"digest"` // "sha256:<hex>"; empty on old releases
 }
 
 // LatestRelease fetches the latest llama.cpp release metadata from GitHub.
@@ -279,6 +281,11 @@ func InstallTo(asset *GithubAsset, destDir string, onProgress func(downloaded, t
 		}
 	}
 	tmpFile.Close()
+	if asset.Digest != "" {
+		if err := downloader.VerifyChecksum(tmpFile.Name(), asset.Digest); err != nil {
+			return fmt.Errorf("install: %s: %w", asset.Name, err)
+		}
+	}
 
 	// Extract
 	if strings.HasSuffix(asset.Name, ".zip") {

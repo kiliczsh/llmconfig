@@ -1,9 +1,16 @@
 package llamacpp
 
 import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -132,5 +139,39 @@ func TestLatestReleaseRejectsInvalidNightlyTag(t *testing.T) {
 	_, err := latestRelease(server.URL + "/releases")
 	if err == nil || !strings.Contains(err.Error(), "invalid tag") {
 		t.Fatalf("latestRelease() error = %v, want invalid tag", err)
+	}
+}
+
+func TestInstallToRejectsWrongDigest(t *testing.T) {
+	var archive bytes.Buffer
+	gz := gzip.NewWriter(&archive)
+	tw := tar.NewWriter(gz)
+	if err := tw.WriteHeader(&tar.Header{Name: "build/llama-server", Mode: 0755, Size: 2}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tw.Write([]byte("ok")); err != nil {
+		t.Fatal(err)
+	}
+	tw.Close()
+	gz.Close()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write(archive.Bytes())
+	}))
+	defer server.Close()
+
+	sum := sha256.Sum256(archive.Bytes())
+	for digest, wantErr := range map[string]bool{
+		"":                                     false, // older releases publish none
+		"sha256:" + hex.EncodeToString(sum[:]): false,
+		"sha256:" + strings.Repeat("0", 64):    true,
+	} {
+		dir := t.TempDir()
+		err := InstallTo(&GithubAsset{Name: "a.tar.gz", BrowserDownloadURL: server.URL, Digest: digest}, dir, nil)
+		if (err != nil) != wantErr {
+			t.Errorf("digest %q: error = %v, wantErr %v", digest, err, wantErr)
+		}
+		if _, statErr := os.Stat(filepath.Join(dir, "llama-server")); (statErr != nil) != wantErr {
+			t.Errorf("digest %q: installed = %v", digest, statErr == nil)
+		}
 	}
 }

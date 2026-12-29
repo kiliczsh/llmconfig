@@ -83,18 +83,32 @@ func (d *httpDownloader) Download(ctx context.Context, req *Request, onProgress 
 		return "", fmt.Errorf("downloader: HEAD %s: HTTP %d", rawURL, headResp.StatusCode)
 	}
 
+	checksum := req.Checksum
+	if checksum == "" {
+		checksum = publishedChecksum(headResp)
+	}
+	finish := func() (string, error) {
+		if req.VerifyChecksum && checksum != "" {
+			if err := VerifyChecksum(tmpPath, checksum); err != nil {
+				_ = os.Remove(tmpPath)
+				return "", fmt.Errorf("downloader: %s is damaged and was removed, try again: %w", req.File, err)
+			}
+		}
+		if err := os.Rename(tmpPath, destPath); err != nil {
+			return "", fmt.Errorf("downloader: rename to final path: %w", err)
+		}
+		return destPath, nil
+	}
+
 	total := headResp.ContentLength
 	acceptsRange := strings.EqualFold(headResp.Header.Get("Accept-Ranges"), "bytes")
 
-	// Temp file is already complete — just rename and return.
+	// Temp file is already complete — just verify and return.
 	if resumeFrom > 0 && total > 0 && resumeFrom >= total {
 		if onProgress != nil {
 			onProgress(total, total)
 		}
-		if err := os.Rename(tmpPath, destPath); err != nil {
-			return "", fmt.Errorf("downloader: rename complete file: %w", err)
-		}
-		return destPath, nil
+		return finish()
 	}
 
 	// Build GET request
@@ -190,18 +204,7 @@ func (d *httpDownloader) Download(ctx context.Context, req *Request, onProgress 
 		return "", fmt.Errorf("downloader: close: %w", err)
 	}
 
-	if req.VerifyChecksum && req.Checksum != "" {
-		if err := verifyChecksum(tmpPath, req.Checksum); err != nil {
-			_ = os.Remove(tmpPath)
-			return "", err
-		}
-	}
-
-	if err := os.Rename(tmpPath, destPath); err != nil {
-		return "", fmt.Errorf("downloader: rename to final path: %w", err)
-	}
-
-	return destPath, nil
+	return finish()
 }
 
 func addAuthHeader(req *http.Request, token string) {
