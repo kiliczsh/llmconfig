@@ -30,8 +30,12 @@ func detectDarwin(r *DetectionResult) {
 	if runtime.GOARCH == "arm64" {
 		r.Class = ClassAppleSilicon
 		r.GPUName = "Apple Silicon"
-		if out, err := exec.Command("sysctl", "-n", "hw.memsize").Output(); err == nil {
-			r.RAMBytes = parseUint64(strings.TrimSpace(string(out)))
+		if out, err := exec.Command("sysctl", "-n", "machdep.cpu.brand_string", "hw.memsize").Output(); err == nil {
+			chip, ram := parseAppleSysctl(string(out))
+			if chip != "" {
+				r.GPUName = chip
+			}
+			r.RAMBytes = ram
 		}
 		return
 	}

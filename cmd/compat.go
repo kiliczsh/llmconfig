@@ -13,19 +13,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func bandwidthGBs(hw *hardware.DetectionResult) float64 {
-	switch hw.Class {
-	case hardware.ClassAppleSilicon:
-		return 200
-	case hardware.ClassNVIDIA:
-		return 500
-	case hardware.ClassAMD:
-		return 350
-	default:
-		return 50
-	}
-}
-
 func newCompatCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "compat",
@@ -35,7 +22,7 @@ func newCompatCmd() *cobra.Command {
 			p := appCtx.Printer
 
 			hw := hardware.Detect()
-			bwGBs := bandwidthGBs(hw)
+			bwGBs := hw.BandwidthGBs()
 
 			ramLabel := "unknown"
 			if hw.RAMBytes > 0 {
@@ -72,17 +59,18 @@ func newCompatCmd() *cobra.Command {
 					budget = cpuBudget
 				}
 				need := estimateMemory(rc)
-				estTPS := 0.0
+				tps := 0.0
 				if need.model > 0 {
-					estTPS = bwGBs / (float64(need.model) / (1 << 30))
+					tps = bwGBs * 1e9 / float64(need.model)
 				}
 
 				// Real bench result takes priority; fall back to estimate
 				genTPS := "n/a"
 				if r, err := bench.Load(dirs.BenchDir(), cfg.Name); err == nil {
-					genTPS = fmt.Sprintf("%.1f t/s", r.AvgGenerateTPS)
-				} else if estTPS > 0 {
-					genTPS = fmt.Sprintf("~%.0f t/s", estTPS)
+					tps = r.AvgGenerateTPS
+					genTPS = fmt.Sprintf("%.1f t/s", tps)
+				} else if tps > 0 {
+					genTPS = fmt.Sprintf("~%.0f t/s", tps)
 				}
 
 				size, total := "not cached", "?"
@@ -93,7 +81,7 @@ func newCompatCmd() *cobra.Command {
 						total = ">" + humanize.IBytes(need.total)
 					}
 				}
-				fits, compat := memoryVerdict(need, budget.Bytes, estTPS)
+				fits, compat := memoryVerdict(need, budget.Bytes, tps)
 				rows = append(rows, []string{cfg.Name, size, total, genTPS, fits, compat})
 			}
 
@@ -177,7 +165,7 @@ func estimateMemory(rc *config.RunConfig) memoryEstimate {
 	return est
 }
 
-func memoryVerdict(need memoryEstimate, budget uint64, estTPS float64) (fits, compat string) {
+func memoryVerdict(need memoryEstimate, budget uint64, tps float64) (fits, compat string) {
 	switch {
 	case need.model == 0 || budget == 0:
 		return "?", "?"
@@ -185,7 +173,7 @@ func memoryVerdict(need memoryEstimate, budget uint64, estTPS float64) (fits, co
 		return "no (OOM)", "NO"
 	case !need.complete:
 		return "?", "?"
-	case estTPS >= 20:
+	case tps >= 20:
 		return "yes", "YES"
 	default:
 		return "yes", "slow"

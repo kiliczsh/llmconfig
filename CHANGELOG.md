@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `compat` now checks models against the Metal memory limit on Apple Silicon
   instead of total RAM, and includes the KV cache, compute buffers, and
   auxiliary model files in the memory estimate.
+- `compat` now bases speed estimates on the bandwidth of the detected Apple chip
+  instead of 200 GB/s for all of them, and uses measured `bench` results for its
+  verdict when they exist.
 - `install whisper` now works on macOS by installing the Homebrew package.
 - `compat` now finds models stored in a custom `model.download.model_dir`.
 
