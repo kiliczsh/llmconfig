@@ -91,7 +91,7 @@ unpack it manually ("tar -xf foo.llmcpkg").`,
 			}
 
 			// Build CreateEntries.
-			entries, totalBytes, err := buildCreateEntries(selected, appCtx.ConfigDir, appCtx.ModelsDir, p)
+			entries, totalBytes, err := buildCreateEntries(selected, appCtx.ConfigDir, p)
 			if err != nil {
 				return err
 			}
@@ -168,7 +168,7 @@ func pickModelsToArchive(available []string, configDir string) ([]string, error)
 	return selected, nil
 }
 
-func buildCreateEntries(names []string, configDir, modelsDir string, p interface{ Warn(string, ...any) }) ([]archive.CreateEntry, int64, error) {
+func buildCreateEntries(names []string, configDir string, p interface{ Warn(string, ...any) }) ([]archive.CreateEntry, int64, error) {
 	var entries []archive.CreateEntry
 	var total int64
 	for _, name := range names {
@@ -197,7 +197,9 @@ func buildCreateEntries(names []string, configDir, modelsDir string, p interface
 			modelPath = cfg.Model.Path
 		default:
 			if cfg.Model.File != "" {
-				modelPath = filepath.Join(modelsDir, cfg.Model.File)
+				if modelPath, err = config.ModelPath(cfg); err != nil {
+					return nil, 0, fmt.Errorf("locate %s: %w", name, err)
+				}
 			}
 		}
 		switch {

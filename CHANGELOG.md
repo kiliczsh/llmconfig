@@ -26,6 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `up` and `restart` now detect a port that is already in use, and a server that
   exits during startup. Previously the other server could answer the health check
   and the model was reported as ready.
+- `files clean` no longer offers to delete auxiliary image-model files such as the
+  VAE and text encoders, and stops if a config cannot be read.
+- `rm`, `models`, `files list`, and `archive` honor `model.download.model_dir`.
+- `rm` keeps a model file that another config still uses, and removes the model's
+  login service.
 - Messages about a missing model config now say how to create one.
 - `compat` now checks models against the Metal memory limit on Apple Silicon
   instead of total RAM, and includes the KV cache, compute buffers, and

@@ -12,7 +12,6 @@ import (
 	"github.com/kiliczsh/llmconfig/internal/config"
 	"github.com/kiliczsh/llmconfig/internal/dirs"
 	"github.com/spf13/cobra"
-	"gopkg.in/yaml.v3"
 )
 
 func newFilesCmd() *cobra.Command {
@@ -51,6 +50,12 @@ func newFilesLsCmd() *cobra.Command {
 			entries, total, err := listModelFiles(dirs.ModelsDir())
 			if err != nil {
 				return err
+			}
+			if refs, err := referencedFiles(appCtx.ConfigDir); err != nil {
+				p.Warn("files outside %s are not listed: %v", dirs.ModelsDir(), err)
+			} else {
+				more, size := filesElsewhere(refs, dirs.ModelsDir())
+				entries, total = append(entries, more...), total+size
 			}
 
 			if len(entries) == 0 {
@@ -134,9 +139,18 @@ func newFilesCleanCmd() *cobra.Command {
 			if flagAll {
 				toRemove = entries
 			} else {
-				referenced := referencedFiles(appCtx.ConfigDir)
+				referenced, err := referencedFiles(appCtx.ConfigDir)
+				if err != nil {
+					return err
+				}
+				// Compare names, not paths: a model_dir may reach this folder
+				// through a symlink, and keeping too much is the safe mistake.
+				used := map[string]bool{}
+				for path := range referenced {
+					used[filepath.Base(path)] = true
+				}
 				for _, e := range entries {
-					if !referenced[e.name] {
+					if !used[e.name] {
 						toRemove = append(toRemove, e)
 					}
 				}
@@ -182,39 +196,43 @@ func newFilesCleanCmd() *cobra.Command {
 	return cmd
 }
 
-func referencedFiles(configDir string) map[string]bool {
-	type fileRef struct {
-		File string `yaml:"file"`
+// referencedFiles maps the path of every model file used by a config to the names
+// of those configs. It fails when a config cannot be read, because the files it
+// needs would otherwise look unused.
+func referencedFiles(configDir string) (map[string][]string, error) {
+	paths, err := config.ListConfigPaths(configDir)
+	if err != nil {
+		return nil, err
 	}
-	type modelRef struct {
-		File   string   `yaml:"file"`
-		Draft  *fileRef `yaml:"draft,omitempty"`
-		MMProj *fileRef `yaml:"mmproj,omitempty"`
-	}
-	type minimal struct {
-		Model modelRef `yaml:"model"`
-	}
-
-	refs := map[string]bool{}
-	matches, _ := config.ListConfigPaths(configDir)
-	for _, path := range matches {
-		data, err := os.ReadFile(path)
+	refs := map[string][]string{}
+	for _, path := range paths {
+		cfg, err := config.LoadFile(path)
 		if err != nil {
-			continue
+			return nil, fmt.Errorf("cannot tell which files are in use: %w", err)
 		}
-		var m minimal
-		if err := yaml.Unmarshal(data, &m); err != nil {
-			continue
+		config.ApplyDefaults(cfg)
+		files, err := config.ArtifactPaths(cfg)
+		if err != nil {
+			return nil, fmt.Errorf("cannot tell which files are in use: %s: %w", path, err)
 		}
-		if m.Model.File != "" {
-			refs[filepath.Base(m.Model.File)] = true
-		}
-		if m.Model.Draft != nil && m.Model.Draft.File != "" {
-			refs[filepath.Base(m.Model.Draft.File)] = true
-		}
-		if m.Model.MMProj != nil && m.Model.MMProj.File != "" {
-			refs[filepath.Base(m.Model.MMProj.File)] = true
+		for _, f := range files {
+			refs[f] = append(refs[f], cfg.Name)
 		}
 	}
-	return refs
+	return refs, nil
+}
+
+// filesElsewhere lists existing files that configs keep outside modelsDir.
+func filesElsewhere(refs map[string][]string, modelsDir string) (files []modelFileEntry, total int64) {
+	for path := range refs {
+		if filepath.Dir(path) == filepath.Clean(modelsDir) {
+			continue
+		}
+		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
+			files = append(files, modelFileEntry{name: path, path: path, size: info.Size()})
+			total += info.Size()
+		}
+	}
+	sort.Slice(files, func(i, j int) bool { return files[i].name < files[j].name })
+	return files, total
 }

@@ -3,8 +3,8 @@ package cmd
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"runtime"
+	"slices"
 
 	"github.com/charmbracelet/huh"
 	"github.com/kiliczsh/llmconfig/internal/config"
@@ -55,9 +55,21 @@ func newRmCmd() *cobra.Command {
 			// Determine cached file path
 			var cachedFile string
 			if !flagKeepFile && cfg.Model.Source != "local" && cfg.Model.File != "" {
-				cachedFile = filepath.Join(appCtx.ModelsDir, cfg.Model.File)
+				cachedFile, err = config.ModelPath(cfg)
+				if err != nil {
+					return err
+				}
 				if _, err := os.Stat(cachedFile); os.IsNotExist(err) {
 					cachedFile = "" // not cached
+				}
+			}
+			if cachedFile != "" {
+				if user, err := otherUser(appCtx.ConfigDir, cachedFile, configPath); err != nil {
+					p.Warn("keeping %s: %v", cachedFile, err)
+					cachedFile = ""
+				} else if user != "" {
+					p.Info("keeping %s, which %s also uses", cachedFile, user)
+					cachedFile = ""
 				}
 			}
 
@@ -122,4 +134,30 @@ func newRmCmd() *cobra.Command {
 	cmd.Flags().BoolVarP(&flagForce, "yes", "y", false, "skip confirmation prompt")
 	cmd.Flags().BoolVarP(&flagForce, "force", "f", false, "alias for --yes")
 	return cmd
+}
+
+// otherUser returns the name of a config other than configPath that loads file.
+func otherUser(configDir, file, configPath string) (string, error) {
+	paths, err := config.ListConfigPaths(configDir)
+	if err != nil {
+		return "", err
+	}
+	for _, path := range paths {
+		if path == configPath {
+			continue
+		}
+		cfg, err := config.LoadFile(path)
+		if err != nil {
+			return "", fmt.Errorf("another config cannot be read: %w", err)
+		}
+		config.ApplyDefaults(cfg)
+		files, err := config.ArtifactPaths(cfg)
+		if err != nil {
+			return "", err
+		}
+		if slices.Contains(files, file) {
+			return cfg.Name, nil
+		}
+	}
+	return "", nil
 }

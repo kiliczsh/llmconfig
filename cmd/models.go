@@ -40,7 +40,7 @@ func newModelsCmd() *cobra.Command {
 				return err
 			}
 
-			entries, err := buildModelEntries(appCtx.ConfigDir, appCtx.ModelsDir, sf, r, appCtx.StateStore)
+			entries, err := buildModelEntries(appCtx.ConfigDir, sf, r, appCtx.StateStore)
 			if err != nil {
 				return err
 			}
@@ -70,7 +70,7 @@ func newModelsCmd() *cobra.Command {
 	return cmd
 }
 
-func buildModelEntries(configDir, modelsDir string, sf *state.StateFile, r runner.Runner, ss *state.Store) ([]modelEntry, error) {
+func buildModelEntries(configDir string, sf *state.StateFile, r runner.Runner, ss *state.Store) ([]modelEntry, error) {
 	matches, err := config.ListConfigPaths(configDir)
 	if err != nil {
 		return nil, err
@@ -98,11 +98,8 @@ func buildModelEntries(configDir, modelsDir string, sf *state.StateFile, r runne
 		}
 
 		// Check if downloaded
-		cacheFile := filepath.Join(modelsDir, cfg.Model.File)
-		if cfg.Model.Source == "local" {
-			cacheFile = cfg.Model.Path
-		}
-		if info, err := os.Stat(cacheFile); err == nil {
+		cacheFile, _ := config.ModelPath(cfg)
+		if info, err := os.Stat(cacheFile); err == nil && info.Mode().IsRegular() {
 			e.CachedSize = humanize.Bytes(uint64(info.Size()))
 		} else {
 			e.CachedSize = "-"
