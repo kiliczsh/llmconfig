@@ -105,8 +105,8 @@ gofmt -w .                             # format in place
 go build -o llmconfig . && ./llmconfig hardware
 ```
 
-There are no unit tests yet. If your change is amenable to testing —
-especially in `internal/config` (parsing, defaults), `internal/state`
+Run the tests with `go test ./...`. CI runs them on macOS and Linux for every
+pull request. If your change is amenable to testing — especially in `internal/config` (parsing, defaults), `internal/state`
 (locking, prune), or `internal/downloader` — please add `*_test.go` files
 alongside the code.
 
@@ -195,7 +195,7 @@ the change was needed when it isn't obvious from the diff.
 1. Fork the repo and create a branch off `main`.
 2. Keep PRs focused — one feature or one fix per PR is much easier to
    review than a large bundle.
-3. Make sure `go build ./...` and `go vet ./...` both pass.
+3. Make sure `go build ./...`, `go vet ./...`, and `go test ./...` pass.
 4. Update `README.md` and/or `docs/reference.md` if you added or changed a command,
    flag, or config field.
 5. Add an entry under `[Unreleased]` in `CHANGELOG.md` for any
