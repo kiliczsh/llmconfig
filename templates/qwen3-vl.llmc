@@ -1,6 +1,6 @@
 # Qwen 3 VL 8B Instruct — vision-language model (text + image input).
 # Source: unsloth/Qwen3-VL-8B-Instruct-GGUF (with mmproj projector)
-# Recommended: 16 GB VRAM at Q6_K_XL (~6.7 GB) — leaves room for the vision projector.
+# Recommended: 16 GB VRAM at Q6_K_XL (~7.5 GB) — leaves room for the vision projector.
 version: 1
 name: qwen3-vl
 backend: llama
@@ -8,9 +8,9 @@ mode: server
 model:
   source: huggingface
   repo: unsloth/Qwen3-VL-8B-Instruct-GGUF
-  file: Qwen3-VL-8B-Instruct-UD-Q6_K_XL.gguf  # 6.7GB — recommended for 16GB VRAM
-  # file: Qwen3-VL-8B-Instruct-Q8_0.gguf       # 8.5GB — full precision Q8
-  # file: Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf # 4.9GB — lighter, still good quality
+  file: Qwen3-VL-8B-Instruct-UD-Q6_K_XL.gguf  # 7.5GB — recommended for 16GB VRAM
+  # file: Qwen3-VL-8B-Instruct-Q8_0.gguf       # 8.7GB — full precision Q8
+  # file: Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf # 5.1GB — lighter, still good quality
   mmproj:
     source: huggingface
     repo: unsloth/Qwen3-VL-8B-Instruct-GGUF

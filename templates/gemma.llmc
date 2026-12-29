@@ -1,6 +1,6 @@
 # Google Gemma 4 E4B Instruct — efficient general-purpose chat (~4B effective params).
 # Source: unsloth/gemma-4-E4B-it-GGUF
-# Recommended: 16 GB VRAM at Q8_K_XL (~4.4 GB) — comfortable headroom for long contexts.
+# Recommended: 16 GB VRAM at Q8_K_XL (~8.7 GB) — comfortable headroom for long contexts.
 version: 1
 name: gemma
 backend: llama
@@ -8,9 +8,9 @@ mode: server
 model:
   source: huggingface
   repo: unsloth/gemma-4-E4B-it-GGUF
-  file: gemma-4-E4B-it-UD-Q8_K_XL.gguf            # 4.4GB — recommended for 16GB VRAM
-  # file: gemma-4-E4B-it-UD-Q6_K_XL.gguf          # 3.4GB — faster inference
-  # file: gemma-4-E4B-it-Q4_K_M.gguf              # 2.4GB — lightest option
+  file: gemma-4-E4B-it-UD-Q8_K_XL.gguf            # 8.7GB — recommended for 16GB VRAM
+  # file: gemma-4-E4B-it-UD-Q6_K_XL.gguf          # 7.5GB — faster inference
+  # file: gemma-4-E4B-it-Q4_K_M.gguf              # 5.0GB — lightest option
   download:
     resume: true
 server:

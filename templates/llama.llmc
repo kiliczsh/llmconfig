@@ -1,6 +1,6 @@
 # Meta Llama 3.1 8B Instruct — flagship general-purpose chat model.
 # Source: unsloth/Llama-3.1-8B-Instruct-GGUF
-# Recommended: 16 GB VRAM at Q8_K_XL (~8.7 GB).
+# Recommended: 16 GB VRAM at Q8_K_XL (~10.6 GB).
 version: 1
 name: llama
 backend: llama
@@ -8,8 +8,8 @@ mode: server
 model:
   source: huggingface
   repo: unsloth/Llama-3.1-8B-Instruct-GGUF
-  file: Llama-3.1-8B-Instruct-UD-Q8_K_XL.gguf     # 8.7GB — recommended for 16GB VRAM
-  # file: Llama-3.1-8B-Instruct-UD-Q6_K_XL.gguf   # 6.7GB — faster inference
+  file: Llama-3.1-8B-Instruct-UD-Q8_K_XL.gguf     # 10.6GB — recommended for 16GB VRAM
+  # file: Llama-3.1-8B-Instruct-UD-Q6_K_XL.gguf   # 7.3GB — faster inference
   # file: Llama-3.1-8B-Instruct-Q4_K_M.gguf        # 4.9GB — lightest option
   download:
     resume: true

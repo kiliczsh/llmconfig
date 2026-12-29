@@ -1,6 +1,6 @@
 # GPT-OSS 20B — open-weight 20B-parameter chat model.
 # Source: unsloth/gpt-oss-20b-GGUF
-# Recommended: 16 GB VRAM at UD-Q4_K_XL (~12.3 GB); Q6_K_XL is tight at full context.
+# Recommended: 16 GB VRAM at UD-Q4_K_XL (~11.9 GB); other quants are nearly the same size.
 version: 1
 name: gpt-oss
 backend: llama
@@ -8,9 +8,9 @@ mode: server
 model:
   source: huggingface
   repo: unsloth/gpt-oss-20b-GGUF
-  file: gpt-oss-20b-UD-Q4_K_XL.gguf          # 12.3GB — recommended for 16GB VRAM
-  # file: gpt-oss-20b-UD-Q6_K_XL.gguf        # 16.5GB — tight, reduce context to 4096
-  # file: gpt-oss-20b-Q4_K_M.gguf            # 12.0GB — standard Q4 alternative
+  file: gpt-oss-20b-UD-Q4_K_XL.gguf          # 11.9GB — recommended for 16GB VRAM
+  # file: gpt-oss-20b-UD-Q6_K_XL.gguf        # 12.0GB — slightly higher quality
+  # file: gpt-oss-20b-Q4_K_M.gguf            # 11.6GB — standard Q4 alternative
   download:
     resume: true
 server:

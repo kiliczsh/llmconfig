@@ -8,8 +8,8 @@ mode: server
 model:
   source: huggingface
   repo: unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF
-  file: Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf  # MoE: ~3B active params, offload experts to CPU
-  # file: Qwen3-Coder-30B-A3B-Instruct-UD-Q3_K_XL.gguf  # lighter, use if RAM < 32GB
+  file: Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf  # 17.7GB — MoE: ~3B active params, offload experts to CPU
+  # file: Qwen3-Coder-30B-A3B-Instruct-UD-Q3_K_XL.gguf  # 13.8GB — lighter, use if RAM < 32GB
   download:
     resume: true
 server:

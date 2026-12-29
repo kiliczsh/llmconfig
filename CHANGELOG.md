@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `hardware` now shows RAM, the memory available to models, and, on Apple
   Silicon, the chip name, core types, and memory bandwidth.
+- Model recommendations by Mac memory size in `docs/templates.md`.
 
 ### Fixed
 - `compat` now checks models against the Metal memory limit on Apple Silicon
@@ -21,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `install whisper` now works on macOS by installing the Homebrew package.
 - `update` no longer overwrites a copy managed by Homebrew; it points to
   `brew upgrade` instead.
+- Corrected the model sizes listed in several templates.
 - `compat` now finds models stored in a custom `model.download.model_dir`.
 
 ## [2.0.0] - 2026-12-07

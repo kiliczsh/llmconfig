@@ -1,6 +1,6 @@
 # DeepSeek R1 0528 Qwen3 8B — reasoning model distilled from R1 onto Qwen3 8B.
 # Source: unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF
-# Recommended: 16 GB VRAM at Q8_K_XL (~8.7 GB).
+# Recommended: 16 GB VRAM at Q8_K_XL (~10.8 GB).
 version: 1
 name: deepseek
 backend: llama
@@ -8,9 +8,9 @@ mode: server
 model:
   source: huggingface
   repo: unsloth/DeepSeek-R1-0528-Qwen3-8B-GGUF
-  file: DeepSeek-R1-0528-Qwen3-8B-UD-Q8_K_XL.gguf    # 8.7GB — recommended for 16GB VRAM
-  # file: DeepSeek-R1-0528-Qwen3-8B-UD-Q6_K_XL.gguf  # 6.7GB — faster inference
-  # file: DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf       # 4.8GB — lightest option
+  file: DeepSeek-R1-0528-Qwen3-8B-UD-Q8_K_XL.gguf    # 10.8GB — recommended for 16GB VRAM
+  # file: DeepSeek-R1-0528-Qwen3-8B-UD-Q6_K_XL.gguf  # 7.5GB — faster inference
+  # file: DeepSeek-R1-0528-Qwen3-8B-Q4_K_M.gguf       # 5.0GB — lightest option
   download:
     resume: true
 server:
