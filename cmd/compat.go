@@ -10,6 +10,7 @@ import (
 	"github.com/kiliczsh/llmconfig/internal/dirs"
 	"github.com/kiliczsh/llmconfig/internal/gguf"
 	"github.com/kiliczsh/llmconfig/internal/hardware"
+	"github.com/kiliczsh/llmconfig/internal/runner"
 	"github.com/spf13/cobra"
 )
 
@@ -35,14 +36,25 @@ func newCompatCmd() *cobra.Command {
 			if gpuBudget.Bytes > 0 {
 				fmt.Printf("Available for models: %s (%s)\n", humanize.IBytes(gpuBudget.Bytes), gpuBudget.Source)
 			}
-			fmt.Println()
 
 			matches, err := config.ListConfigPaths(appCtx.ConfigDir)
 			if err != nil {
 				return err
 			}
 
-			var rows [][]string
+			sf, err := reconcileLiveness(appCtx.StateStore, runner.New(), p)
+			if err != nil {
+				return err
+			}
+
+			type candidate struct {
+				name    string
+				need    memoryEstimate
+				budget  uint64
+				running bool
+			}
+			var candidates []candidate
+			var inUse uint64
 			for _, path := range matches {
 				cfg, err := config.LoadFile(path)
 				if err != nil {
@@ -53,20 +65,31 @@ func newCompatCmd() *cobra.Command {
 				if err != nil {
 					continue
 				}
-
-				budget := gpuBudget
+				c := candidate{name: cfg.Name, need: estimateMemory(rc), budget: gpuBudget.Bytes}
 				if rc.Profile.NGPULayers == 0 {
-					budget = cpuBudget
+					c.budget = cpuBudget.Bytes
 				}
-				need := estimateMemory(rc)
+				if ms := sf.Models[cfg.Name]; ms != nil && ms.Status == "running" {
+					c.running = true
+					inUse += c.need.total
+				}
+				candidates = append(candidates, c)
+			}
+			if inUse > 0 {
+				fmt.Printf("In use by running models: ~%s\n", humanize.IBytes(inUse))
+			}
+			fmt.Println()
+
+			rows := make([][]string, 0, len(candidates))
+			for _, c := range candidates {
 				tps := 0.0
-				if need.model > 0 {
-					tps = bwGBs * 1e9 / float64(need.model)
+				if c.need.model > 0 {
+					tps = bwGBs * 1e9 / float64(c.need.model)
 				}
 
 				// Real bench result takes priority; fall back to estimate
 				genTPS := "n/a"
-				if r, err := bench.Load(dirs.BenchDir(), cfg.Name); err == nil {
+				if r, err := bench.Load(dirs.BenchDir(), c.name); err == nil {
 					tps = r.AvgGenerateTPS
 					genTPS = fmt.Sprintf("%.1f t/s", tps)
 				} else if tps > 0 {
@@ -74,15 +97,21 @@ func newCompatCmd() *cobra.Command {
 				}
 
 				size, total := "not cached", "?"
-				if need.model > 0 {
-					size = humanize.IBytes(need.model)
-					total = "~" + humanize.IBytes(need.total)
-					if !need.complete {
-						total = ">" + humanize.IBytes(need.total)
+				if c.need.model > 0 {
+					size = humanize.IBytes(c.need.model)
+					total = "~" + humanize.IBytes(c.need.total)
+					if !c.need.complete {
+						total = ">" + humanize.IBytes(c.need.total)
 					}
 				}
-				fits, compat := memoryVerdict(need, budget.Bytes, tps)
-				rows = append(rows, []string{cfg.Name, size, total, genTPS, fits, compat})
+				fits, compat := memoryVerdict(c.need, c.budget, tps)
+				switch {
+				case c.running:
+					fits = "running"
+				case fits == "yes" && c.need.total+inUse > c.budget:
+					fits = "not now"
+				}
+				rows = append(rows, []string{c.name, size, total, genTPS, fits, compat})
 			}
 
 			if len(rows) == 0 {

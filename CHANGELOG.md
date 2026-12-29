@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `rm`, `models`, `files list`, and `archive` honor `model.download.model_dir`.
 - `rm` keeps a model file that another config still uses, and removes the model's
   login service.
+- `compat` now shows which models do not fit next to the ones already running.
 - Messages about a missing model config now say how to create one.
 - `compat` now checks models against the Metal memory limit on Apple Silicon
   instead of total RAM, and includes the KV cache, compute buffers, and

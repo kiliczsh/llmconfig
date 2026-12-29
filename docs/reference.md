@@ -551,6 +551,9 @@ context, and an allowance for compute buffers. On Apple Silicon the budget is
 the limit Metal reports, which is lower than total RAM; CPU-only configs are
 checked against RAM instead.
 
+`not now` in the `FITS` column means that a model fits by itself, but not next to
+the models that are already running.
+
 `>` marks a lower bound: a file is not cached yet, or the model header lacks the
 values needed to size the KV cache.
 
