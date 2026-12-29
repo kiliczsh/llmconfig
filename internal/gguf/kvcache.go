@@ -46,8 +46,15 @@ func (m *Metadata) KVCacheBytes(opts KVCacheOptions) (bytes uint64, ok bool) {
 	// Trailing layers that reuse an earlier layer's cache allocate none.
 	owned := layers - m.ints[attn+"shared_kv_layers"]
 
+	// Hybrid models such as Qwen 3.5 use attention only on every n-th layer; the
+	// others are recurrent and keep a small fixed-size state.
+	interval := m.ints[arch+".full_attention_interval"]
+
 	var total float64
 	for i := int64(0); i < owned; i++ {
+		if interval > 0 && (i+1)%interval != 0 {
+			continue
+		}
 		heads, haveHeads := m.perLayer(attn+"head_count", i)
 		kvHeads, haveKV := m.perLayer(attn+"head_count_kv", i)
 		if !haveKV {

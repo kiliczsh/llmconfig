@@ -100,6 +100,8 @@ func TestKVCacheBytes(t *testing.T) {
 			{"h.attention.head_count", uint32(8)},
 			{"h.attention.head_count_kv", []uint32{0, 0, 8}},
 		}, KVCacheOptions{NCtx: 1024}, 4 * mib},
+		{"attention every 4th layer", append(llama8B(), kv{"llama.full_attention_interval", uint32(4)}),
+			KVCacheOptions{NCtx: 8192}, 256 * mib},
 		// Two layers own a cache: one sliding (512*4+512 = 2560 cells), one full.
 		{"sliding window", sliding, KVCacheOptions{NCtx: 8192}, 2560*512*2 + 8192*1024*2},
 		{"sliding window, one slot", sliding, KVCacheOptions{NCtx: 8192, Parallel: 1}, 1024*512*2 + 8192*1024*2},
