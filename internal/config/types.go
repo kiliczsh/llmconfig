@@ -102,11 +102,13 @@ type ServerSpec struct {
 	Endpoints    EndpointSpec `yaml:"endpoints"`
 	ReadTimeout  string       `yaml:"read_timeout"`
 	WriteTimeout string       `yaml:"write_timeout"`
-	Timeout      int          `yaml:"timeout"`      // server read/write timeout in seconds (0 = not set)
-	ThreadsHTTP  int          `yaml:"threads_http"` // HTTP request handler threads (-1 = auto)
-	ReusePort    bool         `yaml:"reuse_port"`   // allow multiple sockets on same port
-	StaticPath   string       `yaml:"path"`         // path to serve static files
-	APIPrefix    string       `yaml:"api_prefix"`   // API path prefix (without trailing slash)
+	Timeout      int          `yaml:"timeout"` // server read/write timeout in seconds (0 = not set)
+	// Seconds to wait for the server to become ready (0 = backend default).
+	StartupTimeout int    `yaml:"startup_timeout"`
+	ThreadsHTTP    int    `yaml:"threads_http"` // HTTP request handler threads (-1 = auto)
+	ReusePort      bool   `yaml:"reuse_port"`   // allow multiple sockets on same port
+	StaticPath     string `yaml:"path"`         // path to serve static files
+	APIPrefix      string `yaml:"api_prefix"`   // API path prefix (without trailing slash)
 
 	// SSL
 	SSLKeyFile  string `yaml:"ssl_key_file"`  // PEM-encoded SSL private key

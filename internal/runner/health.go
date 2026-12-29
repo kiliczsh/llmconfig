@@ -44,21 +44,24 @@ func healthEndpoint(backend string) string {
 	}
 }
 
-func healthTimeout(backend string) time.Duration {
+func healthTimeout(backend string, server config.ServerSpec) time.Duration {
+	if server.StartupTimeout > 0 {
+		return time.Duration(server.StartupTimeout) * time.Second
+	}
 	switch backend {
 	case "sd":
 		return 120 * time.Second
 	case "whisper":
 		return 30 * time.Second
 	default:
-		return 60 * time.Second
+		return 180 * time.Second
 	}
 }
 
 // WaitHealthy polls the backend's health endpoint until it is ready or times out.
 func WaitHealthy(ctx context.Context, backend string, server config.ServerSpec) error {
 	url := ServerURL(backend, server) + healthEndpoint(backend)
-	timeout := healthTimeout(backend)
+	timeout := healthTimeout(backend, server)
 	client := &http.Client{Timeout: 3 * time.Second}
 	if usesTLS(backend, server) {
 		cert, err := os.ReadFile(server.SSLCertFile)
@@ -96,7 +99,7 @@ func WaitHealthy(ctx context.Context, backend string, server config.ServerSpec) 
 				return ctx.Err()
 			}
 			if lastErr != nil {
-				return fmt.Errorf("health check timed out after %.0fs at %s: %w", timeout.Seconds(), url, lastErr)
+				return fmt.Errorf("health check timed out after %.0fs at %s (raise server.startup_timeout if the model needs longer): %w", timeout.Seconds(), url, lastErr)
 			}
 			return fmt.Errorf("health check timed out after %.0fs at %s", timeout.Seconds(), url)
 		case <-ticker.C:

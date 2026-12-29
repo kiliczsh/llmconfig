@@ -99,3 +99,12 @@ func TestWaitHealthyCancelsInFlightProbe(t *testing.T) {
 		t.Fatal("health probe did not stop promptly after cancellation")
 	}
 }
+
+func TestHealthTimeout(t *testing.T) {
+	if got := healthTimeout("llama", config.ServerSpec{}); got != 180*time.Second {
+		t.Errorf("default = %v", got)
+	}
+	if got := healthTimeout("llama", config.ServerSpec{StartupTimeout: 600}); got != 10*time.Minute {
+		t.Errorf("configured = %v", got)
+	}
+}

@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--host` together with the new `--api-key-file` to serve other devices.
 
 ### Added
+- `server.startup_timeout` sets how long to wait for a model to become ready. The
+  default for llama.cpp is now 180 seconds instead of 60.
 - `hardware` now shows RAM, the memory available to models, and, on Apple
   Silicon, the chip name, core types, and memory bandwidth.
 - `service install|uninstall|list` runs models at login on macOS and restarts

@@ -69,6 +69,10 @@ func Validate(cfg *Config) error {
 		errs = append(errs, fmt.Sprintf("server.port %d is out of range", cfg.Server.Port))
 	}
 
+	if cfg.Server.StartupTimeout < 0 {
+		errs = append(errs, "server.startup_timeout must be >= 0")
+	}
+
 	if cfg.Server.Parallel < 0 {
 		errs = append(errs, "server.parallel must be >= 0")
 	}
