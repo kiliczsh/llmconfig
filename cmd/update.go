@@ -45,6 +45,11 @@ https://github.com/kiliczsh/llmconfig/releases — every other host is refused.`
 				return fmt.Errorf("update: resolve current binary: %w", err)
 			}
 
+			homebrew := isHomebrewPath(currentBin)
+			if homebrew && !flagCheck {
+				return errors.New("this copy was installed with Homebrew — run: brew upgrade llmconfig")
+			}
+
 			var rel *selfupdate.Release
 			if flagVersion != "" {
 				rel, err = selfupdate.ReleaseByTag(flagVersion)
@@ -66,7 +71,11 @@ https://github.com/kiliczsh/llmconfig/releases — every other host is refused.`
 					fmt.Printf("you are up to date (%s)\n", rel.TagName)
 				default:
 					fmt.Printf("update available: %s → %s\n", versionTag(currentClean), rel.TagName)
-					fmt.Println("run: llmconfig update")
+					if homebrew {
+						fmt.Println("run: brew upgrade llmconfig")
+					} else {
+						fmt.Println("run: llmconfig update")
+					}
 				}
 				return nil
 			}
@@ -157,6 +166,13 @@ https://github.com/kiliczsh/llmconfig/releases — every other host is refused.`
 	cmd.Flags().StringVar(&flagVersion, "version", "", "install a specific release tag (default: latest)")
 	cmd.Flags().BoolVar(&flagForce, "force", false, "reinstall even if already on the target version")
 	return cmd
+}
+
+// isHomebrewPath reports whether a resolved binary path belongs to Homebrew,
+// which must do its own upgrades: replacing files in the Cellar would leave its
+// records out of date.
+func isHomebrewPath(path string) bool {
+	return strings.Contains(filepath.ToSlash(path), "/Cellar/")
 }
 
 // moveFile renames src → dst, falling back to copy+remove for cross-device

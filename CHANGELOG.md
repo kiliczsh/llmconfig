@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of 200 GB/s for all of them, and uses measured `bench` results for its
   verdict when they exist.
 - `install whisper` now works on macOS by installing the Homebrew package.
+- `update` no longer overwrites a copy managed by Homebrew; it points to
+  `brew upgrade` instead.
 - `compat` now finds models stored in a custom `model.download.model_dir`.
 
 ## [2.0.0] - 2026-12-07
