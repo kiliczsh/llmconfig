@@ -1,0 +1,29 @@
+# Google Gemma 4 E4B Instruct at Q4 — small general-purpose chat (~4B effective params, 32K context).
+# Source: unsloth/gemma-4-E4B-it-GGUF
+# Recommended: 8 GB VRAM or a Mac with 16 GB of memory at Q4_K_M (~5.0 GB). `gemma` is the same model at Q8.
+version: 1
+name: gemma-4-e4b
+backend: llama
+mode: server
+model:
+  source: huggingface
+  repo: unsloth/gemma-4-E4B-it-GGUF
+  file: gemma-4-E4B-it-Q4_K_M.gguf                # 5.0GB — recommended for 8GB VRAM
+  # file: gemma-4-E4B-it-UD-Q6_K_XL.gguf          # 7.5GB — better quality
+  # file: gemma-4-E4B-it-UD-Q3_K_XL.gguf          # 4.6GB — lightest option
+  download:
+    resume: true
+server:
+  host: 127.0.0.1
+  port: 8080
+hardware_profiles:
+  nvidia:
+    n_gpu_layers: 99
+    cuda: true
+  apple_silicon:
+    n_gpu_layers: 99
+    metal: true
+  cpu:
+    n_gpu_layers: 0
+context:
+  n_ctx: 32768

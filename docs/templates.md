@@ -1,6 +1,6 @@
 # Built-in Templates
 
-llmconfig ships with 25 ready-to-use templates embedded in the binary.
+llmconfig ships with 26 ready-to-use templates embedded in the binary.
 Each template is a YAML config tuned to a specific model with sensible
 defaults and commented alternatives for different VRAM budgets.
 
@@ -35,6 +35,7 @@ Open the `.llmc` file after `init` to see them.
 | Template | Model | Recommended size |
 |----------|-------|------------------|
 | `gemma` | Google Gemma 4 E4B Instruct | ~8.7 GB |
+| `gemma-4-e4b` | Google Gemma 4 E4B Instruct at Q4 (32K ctx) | ~5.0 GB |
 | `gemma-4-12b` | Google Gemma 4 12B Instruct (multimodal, 256K ctx) | ~7.0 GB |
 | `ternary-bonsai-2-27b` | Ternary Bonsai 2 27B (Q2_0, llama.cpp b11556+) | ~7.6 GB plus vision projector |
 | `llama` | Meta Llama 3.1 8B Instruct | ~10.6 GB |
@@ -64,7 +65,7 @@ every other app you keep open.
 
 | Mac memory | Good starting points |
 |------------|----------------------|
-| 16 GB | `gemma` with `UD-Q6_K_XL` (7.5 GB), `granite4` (6.0 GB), `ternary-bonsai-2-27b` (7.6 GB) |
+| 16 GB | `gemma-4-e4b` (5.0 GB), `granite4` (6.0 GB), `ternary-bonsai-2-27b` (7.6 GB) |
 | 24 GB | `gemma` (8.7 GB), `phi4` (9.1 GB), `gpt-oss` (11.9 GB) |
 | 32 GB | `gpt-oss` (11.9 GB), `qwen38` with `UD-Q4_K_M` (16.6 GB), `qwen3-coder` (17.7 GB) |
 | 48 GB | `qwen38` with `UD-Q6_K` (22.0 GB), `qwen3-coder` with `UD-Q6_K_XL` (26.3 GB) |

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `service install|uninstall|list` runs models at login on macOS and restarts
   them after a crash.
 - `up --foreground` stays attached to the server for use with service managers.
+- `gemma-4-e4b` template: Gemma 4 E4B at Q4_K_M (5.0 GB) with a 32K context.
 - Model recommendations by Mac memory size in `docs/templates.md`.
 
 ### Fixed
