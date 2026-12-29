@@ -248,6 +248,7 @@ Flags:
 | `--profile` | auto | Force profile: `nvidia` \| `apple_silicon` \| `amd` \| `cpu` |
 | `--dry-run` | false | Print llama.cpp command without starting |
 | `--no-download` | false | Fail instead of downloading |
+| `--foreground` | false | Stay attached until the server exits, for service managers |
 
 ---
 
@@ -261,6 +262,28 @@ llmconfig down gemma-4-e2b            # stop by name
 llmconfig down --all                  # stop all running models
 llmconfig down gemma-4-e2b --timeout 30s
 ```
+
+---
+
+### `service` (macOS)
+
+Start a model at login and restart it if it crashes, using a per-user
+LaunchAgent.
+
+```bash
+llmconfig service install gemma-4-e2b    # start now and at every login
+llmconfig service list
+llmconfig service uninstall gemma-4-e2b  # stop and remove
+```
+
+`llmconfig down` stops the model until the next login. To start it under
+launchd again before then, or after moving the llmconfig binary, repeat
+`service install`. `restart` and `up` start the model without crash recovery
+until the next login.
+
+Services do not see variables from your shell. If a model needs `HF_TOKEN` to
+download, run it once with `llmconfig up` first. Output goes to
+`~/.llmconfig/logs/<name>.service.log`.
 
 ---
 

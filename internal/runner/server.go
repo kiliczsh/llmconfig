@@ -19,13 +19,20 @@ import (
 type serverRunner struct{}
 
 func (r *serverRunner) Start(ctx context.Context, rc *config.RunConfig) (*state.ModelState, error) {
+	ms, _, err := StartAttached(ctx, rc)
+	return ms, err
+}
+
+// StartAttached starts the backend and also returns a channel that receives the
+// process's exit result once, for callers that stay alive to supervise it.
+func StartAttached(ctx context.Context, rc *config.RunConfig) (*state.ModelState, <-chan error, error) {
 	if err := dirs.EnsureDir(filepath.Dir(rc.LogFile)); err != nil {
-		return nil, fmt.Errorf("runner: create log dir: %w", err)
+		return nil, nil, fmt.Errorf("runner: create log dir: %w", err)
 	}
 
 	logFile, err := os.OpenFile(rc.LogFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
 	if err != nil {
-		return nil, fmt.Errorf("runner: open log file: %w", err)
+		return nil, nil, fmt.Errorf("runner: open log file: %w", err)
 	}
 
 	args := BuildArgs(rc)
@@ -36,12 +43,13 @@ func (r *serverRunner) Start(ctx context.Context, rc *config.RunConfig) (*state.
 
 	if err := cmd.Start(); err != nil {
 		logFile.Close()
-		return nil, fmt.Errorf("runner: start %s: %w", filepath.Base(rc.BinaryPath), err)
+		return nil, nil, fmt.Errorf("runner: start %s: %w", filepath.Base(rc.BinaryPath), err)
 	}
 
 	pid := cmd.Process.Pid
 	// Reap the child if it exits while this CLI invocation is still alive.
-	go func() { _ = cmd.Wait() }()
+	exited := make(chan error, 1)
+	go func() { exited <- cmd.Wait() }()
 	logFile.Close()
 
 	ms := &state.ModelState{
@@ -58,7 +66,7 @@ func (r *serverRunner) Start(ctx context.Context, rc *config.RunConfig) (*state.
 		Backend:     rc.Backend,
 	}
 
-	return ms, nil
+	return ms, exited, nil
 }
 
 func (r *serverRunner) Stop(ctx context.Context, ms *state.ModelState, timeout time.Duration) error {

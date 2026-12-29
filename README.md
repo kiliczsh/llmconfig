@@ -99,6 +99,7 @@ llmconfig models             # list configured models
 llmconfig init --template    # create a config from a template
 llmconfig gateway            # unified API for every running model
 llmconfig hardware           # show detected GPU / RAM / VRAM
+llmconfig service install <name>  # macOS: start at login, restart on crash
 ```
 
 ## Contributing

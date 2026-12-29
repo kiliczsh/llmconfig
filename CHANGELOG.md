@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `hardware` now shows RAM, the memory available to models, and, on Apple
   Silicon, the chip name, core types, and memory bandwidth.
+- `service install|uninstall|list` runs models at login on macOS and restarts
+  them after a crash.
+- `up --foreground` stays attached to the server for use with service managers.
 - Model recommendations by Mac memory size in `docs/templates.md`.
 
 ### Fixed

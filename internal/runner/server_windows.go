@@ -32,3 +32,8 @@ func isProcessAlive(proc *os.Process) bool {
 func requestStopWindows(pid int) error {
 	return exec.Command("taskkill", "/PID", fmt.Sprintf("%d", pid)).Run()
 }
+
+// StoppedOnRequest reports whether a process exit was a normal stop.
+func StoppedOnRequest(err error) bool {
+	return err == nil
+}

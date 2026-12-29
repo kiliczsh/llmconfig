@@ -60,6 +60,8 @@ llmconfig/
 │   ├── dirs/            # resolves ~/.llmconfig and its subdirectories
 │   ├── downloader/      # HuggingFace / URL download with resume
 │   ├── hardware/        # CPU / GPU / RAM detection
+│   ├── gguf/            # GGUF header reader, KV cache size estimate
+│   ├── launchd/         # macOS LaunchAgents for the service command
 │   ├── output/          # printer (color, verbose, no-color)
 │   ├── runner/          # process lifecycle (start, health, stop)
 │   └── state/           # state.json: which models are running with which PID

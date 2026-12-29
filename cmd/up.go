@@ -5,7 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/signal"
 	"path/filepath"
+	"sync"
+	"syscall"
 	"time"
 
 	"github.com/kiliczsh/llmconfig/internal/config"
@@ -26,6 +29,7 @@ func newUpCmd() *cobra.Command {
 	var flagProfile string
 	var flagDryRun bool
 	var flagNoDownload bool
+	var flagForeground bool
 
 	cmd := &cobra.Command{
 		Use:               "up [name]",
@@ -119,6 +123,7 @@ func newUpCmd() *cobra.Command {
 				}
 				return err
 			}
+			release = sync.OnceFunc(release)
 			defer release()
 
 			// Re-check state under the lock — another process may have just
@@ -168,6 +173,10 @@ func newUpCmd() *cobra.Command {
 
 			p.Info("starting %s (profile: %s, port: %d)", name, rc.ProfileName, cfg.Server.Port)
 
+			if flagForeground {
+				return runForeground(cmd.Context(), appCtx, rc, release)
+			}
+
 			r := runner.New()
 			ms, err := r.Start(context.Background(), rc)
 			if err != nil {
@@ -193,10 +202,86 @@ func newUpCmd() *cobra.Command {
 	cmd.Flags().StringVar(&flagProfile, "profile", "", "force hardware profile (apple_silicon | nvidia | amd | cpu)")
 	cmd.Flags().BoolVar(&flagDryRun, "dry-run", false, "print llama.cpp command without running")
 	cmd.Flags().BoolVar(&flagNoDownload, "no-download", false, "fail if model is not cached")
+	cmd.Flags().BoolVar(&flagForeground, "foreground", false, "stay attached until the server exits (for service managers)")
 	_ = cmd.RegisterFlagCompletionFunc("profile", func(_ *cobra.Command, _ []string, _ string) ([]string, cobra.ShellCompDirective) {
 		return []string{"apple_silicon", "nvidia", "amd", "intel_gpu", "cpu"}, cobra.ShellCompDirectiveNoFileComp
 	})
 	return cmd
+}
+
+// runForeground starts the server and supervises it until it exits. It returns
+// nil after a requested stop and an error after a crash, so that a service
+// manager restarts the model only in the second case.
+func runForeground(ctx context.Context, appCtx *AppContext, rc *config.RunConfig, releaseLock func()) error {
+	ctx, cancel := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	p, name := appCtx.Printer, rc.Config.Name
+
+	r := runner.New()
+	ms, exited, err := runner.StartAttached(context.Background(), rc)
+	if err != nil {
+		return fmt.Errorf("failed to start %s: %w", name, err)
+	}
+	if err := appCtx.StateStore.Put(ms); err != nil {
+		p.Warn("could not save state: %v", err)
+	}
+	defer markStopped(appCtx, ms)
+
+	finish := func(exitErr error) error {
+		if runner.StoppedOnRequest(exitErr) {
+			p.Info("%s stopped", name)
+			return nil
+		}
+		return fmt.Errorf("%s exited unexpectedly: %w — see %s", name, exitErr, rc.LogFile)
+	}
+	stop := func() error {
+		if err := r.Stop(context.WithoutCancel(ctx), ms, 10*time.Second); err != nil {
+			return fmt.Errorf("stop %s: %w", name, err)
+		}
+		return nil
+	}
+
+	healthCtx, cancelHealth := context.WithCancel(ctx)
+	defer cancelHealth()
+	healthy := make(chan error, 1)
+	go func() { healthy <- runner.WaitHealthy(healthCtx, rc.Config.Backend, rc.Config.Server) }()
+
+	select {
+	case exitErr := <-exited:
+		return finish(exitErr)
+	case <-ctx.Done():
+		return stop()
+	case err := <-healthy:
+		if ctx.Err() != nil {
+			return stop()
+		}
+		if err != nil {
+			return errors.Join(fmt.Errorf("%s failed to start: %w", name, err), stop())
+		}
+	}
+	releaseLock()
+	p.Success("%s is ready at %s", name, runner.ServerURL(rc.Config.Backend, rc.Config.Server))
+
+	select {
+	case exitErr := <-exited:
+		return finish(exitErr)
+	case <-ctx.Done():
+		return stop()
+	}
+}
+
+// markStopped records that the process ended, unless a newer one has already
+// taken over the model's entry.
+func markStopped(appCtx *AppContext, ms *state.ModelState) {
+	err := appCtx.StateStore.Update(func(sf *state.StateFile) error {
+		if current := sf.Models[ms.Name]; current != nil && current.PID == ms.PID {
+			current.Status = "stopped"
+		}
+		return nil
+	})
+	if err != nil {
+		appCtx.Printer.Warn("could not save state: %v", err)
+	}
 }
 
 func waitForStartedServer(ctx context.Context, store *state.Store, r runner.Runner, ms *state.ModelState, cfg *config.Config) error {

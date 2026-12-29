@@ -147,6 +147,7 @@ func init() {
 		newImportCmd(),
 		newGatewayCmd(),
 		newUpdateCmd(),
+		newServiceCmd(),
 	)
 }
 
