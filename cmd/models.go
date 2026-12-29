@@ -57,7 +57,7 @@ func newModelsCmd() *cobra.Command {
 			}
 
 			if len(shown) == 0 {
-				p.Info("no models found")
+				p.Info("no models yet — %s", createConfigHint)
 				return nil
 			}
 

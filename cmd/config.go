@@ -38,7 +38,7 @@ func newConfigListCmd() *cobra.Command {
 
 			if _, err := os.Stat(appCtx.ConfigDir); err != nil {
 				if os.IsNotExist(err) {
-					p.Info("no configs found (dir: %s)", appCtx.ConfigDir)
+					p.Info("no model configs yet in %s — %s", appCtx.ConfigDir, createConfigHint)
 					return nil
 				}
 				return err
@@ -68,7 +68,7 @@ func newConfigListCmd() *cobra.Command {
 			}
 
 			if len(rows) == 0 {
-				p.Info("no configs found in %s", appCtx.ConfigDir)
+				p.Info("no model configs yet in %s — %s", appCtx.ConfigDir, createConfigHint)
 				return nil
 			}
 

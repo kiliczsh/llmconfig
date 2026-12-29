@@ -9,6 +9,7 @@ import (
 	"github.com/kiliczsh/llmconfig/internal/config"
 	"github.com/kiliczsh/llmconfig/internal/dirs"
 	"github.com/kiliczsh/llmconfig/internal/state"
+	"github.com/kiliczsh/llmconfig/templates"
 	"github.com/spf13/cobra"
 )
 
@@ -84,6 +85,21 @@ func pickRunningModel(name string, sf *state.StateFile) (string, error) {
 	return selected, nil
 }
 
+// createConfigHint follows any message that says there is no config to work on.
+const createConfigHint = "create one from a template with: llmconfig init --template"
+
+// explainMissingConfig adds the next step when a named config does not exist,
+// which is easy to hit by using a template's name before running init.
+func explainMissingConfig(err error, name string) error {
+	if !errors.Is(err, config.ErrNotFound) {
+		return err
+	}
+	if _, tmplErr := templates.FS.ReadFile(name + ".llmc"); tmplErr == nil {
+		return fmt.Errorf("no config named %q yet — create it from the built-in template with: llmconfig init --template=%s", name, name)
+	}
+	return fmt.Errorf("no config named %q — see your configs with: llmconfig models, or %s", name, createConfigHint)
+}
+
 // pickConfig returns a config name to operate on.
 // If name is non-empty it is returned as-is.
 // If there is exactly one config it is returned automatically.
@@ -100,7 +116,7 @@ func pickConfig(name, configDir string) (string, error) {
 
 	switch len(names) {
 	case 0:
-		return "", fmt.Errorf("no configs found in %s", configDir)
+		return "", fmt.Errorf("no model configs yet in %s — %s", configDir, createConfigHint)
 	case 1:
 		return names[0], nil
 	}

@@ -86,7 +86,7 @@ func newCompatCmd() *cobra.Command {
 			}
 
 			if len(rows) == 0 {
-				p.Info("no model configs found")
+				p.Info("no model configs yet — %s", createConfigHint)
 				return nil
 			}
 

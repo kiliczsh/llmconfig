@@ -51,7 +51,7 @@ func newUpCmd() *cobra.Command {
 			// Load and validate config
 			cfg, err := config.Load(name, appCtx.ConfigDir)
 			if err != nil {
-				return err
+				return explainMissingConfig(err, name)
 			}
 			config.ApplyDefaults(cfg)
 			if err := config.Validate(cfg); err != nil {

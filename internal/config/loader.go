@@ -2,6 +2,7 @@ package config
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -48,6 +49,9 @@ func LoadFile(path string) (*Config, error) {
 	return &cfg, nil
 }
 
+// ErrNotFound means that no config file matches the requested name.
+var ErrNotFound = errors.New("config not found")
+
 func findConfig(name, configDir string) (string, error) {
 	// Build the search list: each directory tried with both extensions,
 	// then the bare name as a literal path. The order matters: .llmc
@@ -71,5 +75,5 @@ func findConfig(name, configDir string) (string, error) {
 		}
 	}
 
-	return "", fmt.Errorf("config: %q not found (searched %v)", name, candidates)
+	return "", fmt.Errorf("%w: %q (searched %v)", ErrNotFound, name, candidates)
 }

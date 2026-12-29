@@ -53,7 +53,7 @@ func newServiceInstallCmd() *cobra.Command {
 			// Catch problems here: under launchd they only show up in a log.
 			cfg, err := config.Load(name, appCtx.ConfigDir)
 			if err != nil {
-				return err
+				return explainMissingConfig(err, name)
 			}
 			config.ApplyDefaults(cfg)
 			if err := config.Validate(cfg); err != nil {

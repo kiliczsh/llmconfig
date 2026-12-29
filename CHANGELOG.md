@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Model recommendations by Mac memory size in `docs/templates.md`.
 
 ### Fixed
+- Messages about a missing model config now say how to create one.
 - `compat` now checks models against the Metal memory limit on Apple Silicon
   instead of total RAM, and includes the KV cache, compute buffers, and
   auxiliary model files in the memory estimate.
