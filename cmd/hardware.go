@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"runtime"
+	"strconv"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/dustin/go-humanize"
@@ -26,13 +27,26 @@ func newHardwareCmd() *cobra.Command {
 			fmt.Println()
 
 			label("OS", runtime.GOOS+"/"+runtime.GOARCH)
-			label("CPU cores", fmt.Sprintf("%d", hw.CPUCores))
+			cores := strconv.Itoa(hw.CPUCores)
+			if detail := hardware.CPUCoreSummary(hw); detail != "" {
+				cores += " (" + detail + ")"
+			}
+			label("CPU cores", cores)
+			if hw.RAMBytes > 0 {
+				label("RAM", humanize.IBytes(hw.RAMBytes))
+			}
 
 			if hw.GPUName != "" {
 				label("GPU", hw.GPUName)
 			}
 			if hw.VRAMBytes > 0 {
 				label("VRAM", humanize.Bytes(hw.VRAMBytes))
+			}
+			if budget := hardware.ModelMemory(hw, true); budget.Bytes > 0 {
+				label("Model memory", fmt.Sprintf("%s (%s)", humanize.IBytes(budget.Bytes), budget.Source))
+			}
+			if hw.Class == hardware.ClassAppleSilicon {
+				label("Bandwidth", fmt.Sprintf("~%.0f GB/s", hw.BandwidthGBs()))
 			}
 			if hw.CUDAVersion != "" {
 				label("CUDA", hw.CUDAVersion)

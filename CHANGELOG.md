@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `hardware` now shows RAM, the memory available to models, and, on Apple
+  Silicon, the chip name, core types, and memory bandwidth.
+
 ### Fixed
 - `compat` now checks models against the Metal memory limit on Apple Silicon
   instead of total RAM, and includes the KV cache, compute buffers, and
