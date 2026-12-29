@@ -2,6 +2,8 @@ package gateway
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -13,18 +15,33 @@ import (
 )
 
 type Proxy struct {
-	store *state.Store
+	store  *state.Store
+	apiKey string
 }
 
-func New(store *state.Store) *Proxy {
-	return &Proxy{store: store}
+// New returns a gateway for the running models. A non-empty apiKey must be sent
+// by clients as a bearer token.
+func New(store *state.Store, apiKey string) *Proxy {
+	return &Proxy{store: store, apiKey: apiKey}
 }
 
 func (p *Proxy) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/models", p.handleModels)
 	mux.HandleFunc("/", p.handleProxy)
-	return mux
+	if p.apiKey == "" {
+		return mux
+	}
+	want := sha256.Sum256([]byte("Bearer " + p.apiKey))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Comparing hashes keeps the comparison independent of the key length.
+		got := sha256.Sum256([]byte(r.Header.Get("Authorization")))
+		if subtle.ConstantTimeCompare(got[:], want[:]) != 1 {
+			writeErr(w, http.StatusUnauthorized, "invalid or missing API key")
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
 }
 
 func (p *Proxy) handleModels(w http.ResponseWriter, _ *http.Request) {

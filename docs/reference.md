@@ -604,6 +604,19 @@ Flags:
 | Flag | Default | Description |
 |------|---------|-------------|
 | `-p, --port` | 4000 | Port to listen on |
+| `--host` | 127.0.0.1 | Address to listen on |
+| `--api-key-file` | none | File with the key clients must send as `Authorization: Bearer <key>` |
+
+By default only this computer can reach the gateway. To open it to the network,
+create a key first; without one the gateway refuses to start:
+
+```bash
+(umask 077 && openssl rand -hex 32 > ~/.llmconfig/gateway.key)
+llmconfig gateway --host 0.0.0.0 --api-key-file ~/.llmconfig/gateway.key
+```
+
+Traffic is not encrypted, so use this only on networks you trust. The key is also
+passed on to the model; if a model has its own `server.api_key`, use the same one.
 
 Once running, you can target any model by name without knowing its individual port:
 

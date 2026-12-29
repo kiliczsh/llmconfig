@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `gateway` now listens on 127.0.0.1 instead of every network interface. Use
+  `--host` together with the new `--api-key-file` to serve other devices.
+
 ### Added
 - `hardware` now shows RAM, the memory available to models, and, on Apple
   Silicon, the chip name, core types, and memory bandwidth.
